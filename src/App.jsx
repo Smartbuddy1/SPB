@@ -1,263 +1,82 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 
-const JOURNEY_MILESTONES = [
+const JOURNEY_PHASES = [
   {
-    id: 1,
-    phase: 'phase1',
-    phaseName: 'Phase I',
-    year: '2004',
-    title: 'Educational Foundation',
-    category: 'Engineering Degree',
-    icon: '🎓',
-    desc: 'Completed Bachelor of Engineering in Electronics from K. K. Wagh College of Engineering, Nashik, in 2004. This marked the beginning of a dedicated trajectory in industrial electronics and automation.'
+    id: 'phase1',
+    num: '01',
+    step: 'PHASE 01',
+    period: '2004 – 2012',
+    title: 'Engineering Foundation',
+    tags: ['PLC', 'SCADA', 'HMI Systems'],
+    summary: 'Built deep hands-on expertise in industrial electronics & control systems.',
+    items: [
+      {
+        year: '2004',
+        title: 'B.E. Electronics',
+        desc: 'Graduated from K. K. Wagh College of Engineering, Nashik, building strong roots in industrial electronics.'
+      },
+      {
+        year: '9 Years',
+        title: 'Automation Engineer, Fox Controls',
+        desc: 'Hands-on mastery in PLC programming, SCADA architecture, HMI systems & control panel commissioning.'
+      }
+    ]
   },
   {
-    id: 2,
-    phase: 'phase1',
-    phaseName: 'Phase I',
-    year: 'Early Career',
-    title: 'Starting as an Automation Engineer',
-    category: 'Fox Controls (9 Years)',
-    icon: '⚙️',
-    desc: 'Began career as an Automation Engineer at Fox Controls, Nashik, accumulating nine years of hands-on industrial mastery in PLC programming, SCADA architecture, HMI systems, control panel engineering, and machine automation.'
+    id: 'phase2',
+    num: '02',
+    step: 'PHASE 02',
+    period: '2010 – 2016',
+    title: 'Innovation & Venture',
+    tags: ['Proprietary Tech', 'Entrepreneurship'],
+    summary: 'Transitioned into entrepreneurship with indigenous automation solutions.',
+    items: [
+      {
+        year: '2010',
+        title: '‘Geine’ Airport Automation',
+        desc: 'Developed a proprietary IT automation tool for Airport Baggage Handling Systems.'
+      },
+      {
+        year: '2012',
+        title: 'Founded Aarya Technologies',
+        desc: 'Launched enterprise consultancy, embedded systems & turnkey factory automation in Nashik.'
+      },
+      {
+        year: '2016',
+        title: 'Public Hygiene Engineering',
+        desc: 'Pioneered indigenous automated hygiene systems for schools, civic & public facilities.'
+      }
+    ]
   },
   {
-    id: 3,
-    phase: 'phase2',
-    phaseName: 'Phase II',
-    year: '2010',
-    title: 'Developing ‘Geine’ Airport Automation',
-    category: 'Aviation Tech',
-    icon: '✈️',
-    desc: 'Developed ‘Geine,’ a proprietary IT automation tool for Airport Baggage Handling Systems, automating complex engineering documentation and multi-terminal commissioning workflows.'
-  },
-  {
-    id: 4,
-    phase: 'phase2',
-    phaseName: 'Phase II',
-    year: '2012',
-    title: 'Founding Aarya Technologies',
-    category: 'Entrepreneurship',
-    icon: '🏢',
-    desc: 'Founded Aarya Technologies focusing on specialized consultancy, technical training, Embedded Systems, Industrial Automation, and Communication Protocols, rapidly expanding into turnkey automation and hardware.'
-  },
-  {
-    id: 5,
-    phase: 'phase2',
-    phaseName: 'Phase II',
-    year: '2016',
-    title: 'Entering Public Hygiene Tech',
-    category: 'Sanitary Innovation',
-    icon: '🌿',
-    desc: 'Pioneered indigenous public hygiene infrastructure with the development of sanitary napkin vending machines and incinerators, transforming women’s public health access across educational and civic facilities.'
-  },
-  {
-    id: 6,
-    phase: 'phase3',
-    phaseName: 'Phase III',
-    year: '3 July 2019',
-    title: 'Aarya Innovtech Pvt. Ltd. Incorporated',
-    category: 'Corporate Scaling',
-    icon: '🏛️',
-    desc: 'Formally incorporated Aarya Innovtech Private Limited on 3 July 2019, scaling operations to state tenders, GeM procurement, and multi-state deployments of Smart Buddy® eco sanitation solutions.'
-  },
-  {
-    id: 7,
-    phase: 'phase3',
-    phaseName: 'Phase III',
-    year: 'Today',
-    title: 'Innovation with Purpose',
-    category: 'National Impact',
-    icon: '💡',
-    desc: 'Spearheading industrial automation, R&D, green sanitation, and smart municipal infrastructure across 17+ Indian states under the official corporate motto: “Ideas Engineered into Reality!”'
+    id: 'phase3',
+    num: '03',
+    step: 'PHASE 03',
+    period: '2019 – Present',
+    title: 'Corporate Scale & Impact',
+    tags: ['40+ Workforce', '17+ States', 'ISO / CE / MPCB'],
+    summary: 'Leading pan-India public infrastructure & certified manufacturing operations.',
+    items: [
+      {
+        year: '3 July 2019',
+        title: 'Aarya Innovtech Pvt. Ltd.',
+        desc: 'Formally incorporated, scaling to tier-1 GeM procurement and multi-state government tenders.'
+      },
+      {
+        year: 'Today',
+        title: 'Innovation with Purpose',
+        desc: 'Directing a 40+ engineering workforce across 17+ Indian states under ISO, CE & MPCB standards.'
+      }
+    ]
   }
-];
-
-const PRODUCTS_DATA = [
-  {
-    id: 'e2t',
-    title: 'Electronic ECO Toilets (E²T)',
-    subtitle: 'Flagship Patented Smart Sanitation',
-    category: 'Patented Flagship Tech',
-    image: '/smart_buddy_e2t.png',
-    icon: '🚻',
-    badge: '® E²T Registered',
-    description: 'Flagship automated public toilet integrating touchless sensor access, water-conservation flush cycles, embedded IoT monitoring, and bio-digester integration for urban smart cities, transit terminals, and municipal infrastructure.',
-    specs: [
-      'Touchless sensor entry & automated pre/post flush cycles',
-      'Pre-cast concrete / heavy-duty vandal-resistant FRP enclosure',
-      'Integrated IoT telemetry dashboard for real-time status',
-      'Biological anaerobic bio-digester with zero sewer pipeline need',
-      'GeM listed & municipal tender compliant nationwide'
-    ],
-    inquiryTopic: 'Electronic ECO Toilets (E2T)',
-  },
-  {
-    id: 'biodigester',
-    title: 'Biological Bio-Digesters',
-    subtitle: 'Off-Grid Sewage Treatment Systems',
-    category: 'Off-Grid Sewage Treatment',
-    image: '/bio_digester_tank.png',
-    icon: '🧪',
-    badge: 'MPCB & DRDO Approved',
-    description: 'Anaerobic bacterial inoculum decomposition systems converting organic sewage into non-toxic treated water, safeguarding groundwater and operating off-grid in remote and urban facilities with zero pipeline connectivity.',
-    specs: [
-      '100% natural anaerobic bacterial inoculum degradation',
-      'Zero external electric power or regular chemical dosing',
-      'Pathogen-free treated water reusable for irrigation/gardening',
-      'Underground or above-ground leak-proof FRP/FRP-lined tanks',
-      'Certified compliant with national environmental standards'
-    ],
-    inquiryTopic: 'Government Tender / GeM Procurement',
-  },
-  {
-    id: 'composter',
-    title: 'Organic Waste Composters',
-    subtitle: 'Rapid 24-Hour Solid Waste Composting',
-    category: 'Solid Waste Management',
-    image: '/organic_waste_composter.png',
-    icon: '🌱',
-    badge: '24-Hour Rapid Process',
-    description: 'Heavy-duty automated solid waste management systems converting cafeteria and municipal organic waste into high-grade compost fertilizer within 24 hours with odorless bio-decomposition and zero landfill burden.',
-    specs: [
-      'Converts wet canteen & food waste into nutrient-rich compost in 24h',
-      'Built-in heavy duty shredder, heater & moisture control sensors',
-      'Reduces total solid waste volume by up to 85% to 90%',
-      'Fully automated PLC touchscreen cycle control with auto-ejection',
-      'Odorless bio-filter system suitable for indoor cafeteria setups'
-    ],
-    inquiryTopic: 'Government Tender / GeM Procurement',
-  },
-  {
-    id: 'vending',
-    title: 'Sanitary Napkin Vending Machines',
-    subtitle: 'Automated 24/7 Female Hygiene Kiosks',
-    category: 'Women Hygiene Infrastructure',
-    image: null,
-    icon: '🌸',
-    badge: 'Multi-Coin & UPI QR',
-    description: 'Automated dispensing kiosks engineered for multi-coin and UPI QR code digital access, delivering essential sanitary napkins across schools, colleges, and public administrative departments.',
-    specs: [
-      'Dual electronic coin acceptor & dynamic Bharat QR UPI payment',
-      'Mechanical anti-theft drop sensor & jam detection alert',
-      'Built-in battery backup for uninterrupted power cuts operation',
-      'Storage capacity: 50 to 200 napkins per machine',
-      'Heavy-gauge powder-coated steel wall mount chassis'
-    ],
-    inquiryTopic: 'Sanitary Napkin Vending & Incinerator',
-  },
-  {
-    id: 'rvm',
-    title: 'Reverse Vending Machines (RVM)',
-    subtitle: 'Automated Smart Recycling & Rewards',
-    category: 'Circular Economy & Recycling',
-    image: null,
-    icon: '♻️',
-    badge: 'Optical Scan & Crush',
-    description: 'Automated recycling kiosks that optical-scan, accept, crush, and store PET bottles and aluminum cans, incentivizing citizen recycling with digital coupon rewards and municipal waste collection analytics.',
-    specs: [
-      'High-speed optical barcode & material sensor detection',
-      'Heavy-duty crusher mechanism reducing container volume by 80%',
-      'Direct citizen coupon printing or UPI cashback credit',
-      'Cellular IoT bin-full alerts dispatched to municipal collection crews',
-      '10-inch interactive HD citizen engagement display'
-    ],
-    inquiryTopic: 'Reverse Vending Machines (RVM)',
-  },
-  {
-    id: 'incinerator',
-    title: 'Sanitary Waste Incinerators',
-    subtitle: 'Scientific Smokeless Thermal Disposal',
-    category: 'Scientific Waste Disposal',
-    image: null,
-    icon: '🔥',
-    badge: 'CPCB / MPCB Compliant',
-    description: 'Advanced high-temperature scientific incineration units ensuring smokeless, pathogen-free, and environmentally compliant disposal of sanitary hygiene waste, meeting stringent pollution control standards.',
-    specs: [
-      'High-temperature thermal oxidation chamber exceeding 800°C',
-      'Secondary catalytic chamber with ceramic de-smoking filter',
-      'Fully automated thermal cut-off timer for low electricity draw',
-      'Safe cool-touch outer casing with high-density ceramic insulation',
-      'Wall-mountable and pedestal models for schools and hospitals'
-    ],
-    inquiryTopic: 'Sanitary Napkin Vending & Incinerator',
-  },
-  {
-    id: 'kiosk',
-    title: 'Computer Kiosks & SPM',
-    subtitle: 'Special Purpose Machines & Telemetry',
-    category: 'Digital Public Access & SPM',
-    image: null,
-    icon: '🖥️',
-    badge: 'Ruggedized All-Weather',
-    description: 'Ruggedized all-weather interactive information terminals, public citizen kiosks, and customized Special Purpose Machines (SPM) engineered with embedded electronics, touchscreen telemetry, and IoT remote monitoring.',
-    specs: [
-      'Industrial IP65 weatherproof touchscreen with anti-glare glass',
-      'Custom embedded controller / PLC system architecture',
-      'Integrated thermal receipt printer, webcam & barcode scanner',
-      'Remote telemetry & centralized health monitoring over 4G/WiFi',
-      'Custom fabrication for government citizen service centers'
-    ],
-    inquiryTopic: 'Custom Automation / SPM',
-  },
-];
-
-const SHOWCASE_PRODUCTS = [
-  {
-    id: 'e2t',
-    step: '01',
-    shortName: 'ECO Toilet (E²T)',
-    title: 'Electronic ECO Toilets (E²T)',
-    subtitle: 'Flagship Patented Standalone Smart Public Sanitation',
-    eyebrow: 'Aarya Innovtech Pvt. Ltd. • Flagship Brand: Smart Buddy®',
-    badge: '® E²T Registered',
-    leadPara: 'Under the visionary engineering leadership of Mrs. Sujata Prashant Bachhav, Aarya Innovtech Pvt. Ltd. has pioneered indigenous sustainable municipal technology and green public sanitation through its patented flagship brand, Smart Buddy® Electronic ECO Toilets (E²T). Designed for modern smart cities, transit terminals, and municipal infrastructure, these automated standalone units feature touchless sensor access, automated water-conservation flush cycles, real-time embedded IoT telemetry monitoring, and biological anaerobic bio-digester treatment that operates completely off-grid with zero sewer pipeline dependency.',
-    bodyPara: 'Constructed with heavy-duty vandal-resistant FRP enclosures and pre-cast concrete foundations, Smart Buddy® sanitation systems are operating across 17+ Indian states under ISO 9001:2015, CE, and MPCB compliance. Listed as tier-1 OEM on the Government e-Marketplace (GeM) for municipal tenders nationwide.',
-    tags: ['Touchless Sensor Access', 'Zero Sewer Dependency', 'IoT Telemetry Dashboard', 'ISO 9001:2015 & CE', 'GeM Listed Tier-1 OEM'],
-    inquiryTopic: 'Electronic ECO Toilets (E2T)',
-    image: '/innovations-wide-bg.jpg',
-    bgPosition: 'right 6% center',
-    bgSize: 'cover',
-  },
-  {
-    id: 'biodigester',
-    step: '02',
-    shortName: 'Bio-Digester Tank',
-    title: 'Biological Anaerobic Bio-Digesters',
-    subtitle: 'Eco-Friendly Off-Grid Sewage Treatment Systems',
-    eyebrow: 'Off-Grid Sewage Treatment • DRDO & MPCB Approved Tech',
-    badge: 'MPCB & DRDO Approved',
-    leadPara: 'Engineered by Aarya Innovtech, these heavy-duty anaerobic bio-digester systems utilize specialized cold-tolerant microbial bacterial inoculum to degrade human organic waste into odorless, pathogen-free treated water. Operating completely off-grid without electrical power, external aeration pumps, or continuous chemical dosing, they safeguard groundwater across municipal public restrooms, tourist destinations, and rural facilities.',
-    bodyPara: 'Manufactured using heavy-gauge leak-proof FRP and rotomolded polymers with multiple internal baffles for maximum biological retention. The treated effluent meets national CPCB discharge norms and can be directly recycled for landscape irrigation or ground recharge with zero environmental burden.',
-    tags: ['100% Anaerobic Bacterial Degradation', 'Zero External Electric Power', 'Pathogen-Free Recycled Water', 'FRP Leak-Proof Tanks', 'DRDO & CPWD Compliant'],
-    inquiryTopic: 'Government Tender / GeM Procurement',
-    image: '/products/bio_digester_tank.png',
-    bgPosition: 'right 8% center',
-    bgSize: 'contain',
-  },
-  {
-    id: 'composter',
-    step: '03',
-    shortName: 'Waste Composter',
-    title: 'Smart Buddy® Organic Waste Composters (OWC)',
-    subtitle: 'Rapid 24-Hour Automated Solid Waste Processing',
-    eyebrow: 'Solid Waste Management • 24-Hour Rapid Processing',
-    badge: '24-Hour Rapid Process',
-    leadPara: 'Smart Buddy® Organic Waste Composters (OWC) provide an end-to-end, on-site mechanical and biological solution for converting wet cafeteria food waste, market organic discards, and green biomass into nutrient-rich organic compost within 24 hours. Featuring an integrated high-torque shredder, thermal heating jackets, smart moisture sensors, and automated mixing paddles, it reduces waste volume by up to 85%–90% right at the source.',
-    bodyPara: 'Equipped with an intuitive industrial PLC color touchscreen (HMI) for one-touch cycle operation, safety limit locks, and an advanced ceramic bio-filter system that eliminates foul odor, making it completely safe for corporate campuses, municipal wards, hotels, and educational institutions.',
-    tags: ['24-Hour Rapid Decomposition', 'High-Torque Waste Shredder', '85%–90% Volume Reduction', 'PLC Touchscreen Interface', 'Odorless Ceramic Bio-Filter'],
-    inquiryTopic: 'Government Tender / GeM Procurement',
-    image: '/products/organic_waste_composter.png',
-    bgPosition: 'right 8% center',
-    bgSize: 'contain',
-  },
 ];
 
 const AWARD_CEREMONY_PHOTOS = [
   {
     id: 'sakal',
     src: '/images/awards/nashik-next-sakal-award.jpeg',
+    objectPos: 'center 24%',
     title: 'Sakal Media Group & Nashik Next Recognition',
     shortTitle: 'Sakal Media Award',
     desc: 'Award presentation honoring Mrs. Sujata Prashant Bachhav alongside prominent dignitaries, officials & industry leaders.'
@@ -265,6 +84,7 @@ const AWARD_CEREMONY_PHOTOS = [
   {
     id: 'trophy',
     src: '/images/awards/naari-shakti-trophy.jpeg',
+    objectPos: 'center 42%',
     title: 'Naari Shakti Trophy Showcase',
     shortTitle: 'Golden Trophies',
     desc: 'State Level Nari Shakti Samman Puraskar golden trophies showcase at Shankaracharya Dr. Kurtakoti Sabhagruh ceremony, Nashik.'
@@ -272,114 +92,494 @@ const AWARD_CEREMONY_PHOTOS = [
   {
     id: 'presentation',
     src: '/images/awards/naari-shakti-presentation.jpeg',
+    objectPos: 'center 30%',
     title: 'State Level Nari Shakti Samman 2026',
     shortTitle: 'Stage Felicitation',
     desc: 'Felicitation ceremony on stage at Shankaracharya Dr. Kurtakoti Sabhagruh, Nashik — Conferred by Brain Train Education Foundation.'
+  },
+  {
+    id: 'udyog-bharati',
+    src: '/images/awards/udyog-bharati-recognition-group.jpg',
+    objectPos: 'center 52%',
+    title: 'Laghu Udyog Bharati Recognition, Nashik',
+    shortTitle: 'Laghu Udyog Bharati',
+    desc: 'Mrs. Sujata Prashant Bachhav honored with the Laghu Udyog Bharati recognition trophy alongside team members in Nashik.'
+  }
+];
+
+const GALLERY_PHOTOS = [
+  {
+    id: 'stage-speech',
+    src: '/images/gallery/stage-speech.jpg',
+    category: 'Education Recognition',
+    title: 'Stage Speech',
+    desc: 'Address by Mrs. Sujata Prashant Bachhav as Chief Guest at the Prize Distribution Ceremony, Nashikroad.',
+    objectPos: 'center 25%'
+  },
+  {
+    id: 'bouquet-presentation',
+    src: '/images/gallery/bouquet-presentation.jpg',
+    category: 'Education Recognition',
+    title: 'Bouquet Presentation on Stage',
+    desc: 'Felicitation honoring Mrs. Sujata Prashant Bachhav on stage during the Annual Prize Distribution Ceremony.',
+    objectPos: 'center 10%'
+  },
+  {
+    id: 'ganesh-prayer',
+    src: '/images/gallery/ganesh-prayer.jpg',
+    category: 'Education Recognition',
+    title: 'Ganesh Prayer',
+    desc: 'Offering traditional Ganesh prayers prior to commencing the ceremonial program in Nashik.',
+    objectPos: 'center 20%'
+  },
+  {
+    id: 'team-kit-handover',
+    src: '/images/gallery/team-kit-handover.jpg',
+    category: 'Sports and Community',
+    title: 'Team Kit Handover',
+    desc: 'Mrs. Sujata Prashant Bachhav presenting the team kit during the Sakal Premier League (SPL) event in Nashik.',
+    objectPos: 'center 56%'
+  },
+  {
+    id: 'aarya-cricket-team',
+    src: '/images/gallery/aarya-cricket-team.jpg',
+    category: 'Sports and Community',
+    title: 'Aarya Innovtech Cricket Team',
+    desc: 'Group moment with the Aarya Innovtech cricket team at the Sakal Premier League (SPL), Nashik.',
+    objectPos: 'center 48%'
+  },
+  {
+    id: 'spl-team-night',
+    src: '/images/gallery/spl-team-night.jpg',
+    category: 'Sports and Community',
+    title: 'SPL Team Group Photo',
+    desc: 'Mrs. Sujata Prashant Bachhav with the Sakal Premier League (SPL) cricket team on stage, Nashik.',
+    objectPos: 'center 32%'
+  },
+  {
+    id: 'spl-stage-wide',
+    src: '/images/gallery/spl-stage-wide.jpg',
+    category: 'Sports and Community',
+    title: 'SPL Stage Celebration',
+    desc: 'Team celebration and stage moment at the Sakal Premier League (SPL) tournament, Nashik.',
+    objectPos: 'center 40%'
+  },
+  {
+    id: 'spl-trophy-stage',
+    src: '/images/gallery/spl-trophy-stage.jpg',
+    category: 'Sports and Community',
+    title: 'SPL Trophy Showcase',
+    desc: 'Mrs. Sujata Prashant Bachhav with the winner trophy at the Sakal Premier League (SPL) event, Nashik.',
+    objectPos: 'center 28%'
+  },
+  {
+    id: 'spl-memento-felicitation',
+    src: '/images/gallery/spl-memento-felicitation.jpg',
+    category: 'Sports and Community',
+    title: 'Sakal SPL Felicitation',
+    desc: 'Memento felicitation presented by Sakal Media Group & Nashik District Cricket Association.',
+    objectPos: 'center 28%'
+  },
+  {
+    id: 'spl-ground-team',
+    src: '/images/gallery/spl-ground-team.jpg',
+    category: 'Sports and Community',
+    title: 'SPL Ground Team Moment',
+    desc: 'Team moment on the field with the Sakal Premier League (SPL) flag, Nashik.',
+    objectPos: 'center 35%'
   }
 ];
 
 const AWARDS_LIST = [
   {
     id: 1,
-    icon: '🎖️',
     title: 'State Level Nari Shakti Samman',
     year: '2026',
-    badge: 'State Honor',
     citation: 'Highest state-level appreciation for transformative women industrial leadership & public utilities.'
   },
   {
     id: 2,
-    icon: '👑',
     title: 'Navadurga Sanman',
     year: '2025',
-    badge: 'Leadership',
     citation: 'Honoring inspiring women leadership, dedication to societal upliftment & industrial achievements.'
   },
   {
     id: 3,
-    icon: '📰',
     title: 'Power Couples Recognition',
     year: 'Sakal Media',
-    badge: 'Media Award',
     citation: 'Felicitation honoring co-leadership, long-term vision & manufacturing enterprise excellence.'
   },
   {
     id: 4,
-    icon: '📺',
     title: 'Biz Woman Citation',
     year: 'State TV',
-    badge: 'Broadcast Honor',
     citation: 'Television broadcast citation honoring dynamic women leaders in manufacturing & employment.'
   },
   {
     id: 5,
-    icon: '🏆',
     title: 'Udyog Janani Kamal Puraskar',
     year: 'Industrial',
-    badge: 'Industry Apex',
     citation: 'Exemplary women industrial leadership, indigenous manufacturing excellence & business acumen.'
   },
   {
     id: 6,
-    icon: '⚙️',
     title: 'Grassroot Innovators Accolade',
     year: 'Engineering',
-    badge: 'Indigenous Tech',
-    citation: 'Ground-level engineering & sustainable Smart Buddy® automation public utility machinery.'
+    citation: 'Ground-level engineering & indigenous automated public utility solutions.'
   },
   {
     id: 7,
-    icon: '🛡️',
     title: 'Ranaragini Puraskar',
     year: 'Leadership',
-    badge: 'Valor & Fortitude',
     citation: 'Courage, fortitude & unwavering perseverance in heavy manufacturing engineering operations.'
   },
   {
     id: 8,
-    icon: '🌟',
     title: 'Samaj Bhushan Puraskar',
     year: 'Social',
-    badge: 'Community Service',
     citation: 'Dedicated community service, female hygiene awareness, women empowerment & societal impact.'
   }
 ];
 
+const SECTION_ORDER = ['home', 'about', 'journey', 'awards', 'gallery', 'contact'];
+
+// Tastora-style slide-swap hover text for nav links & buttons
+function SlideSwapText({ children }) {
+  return (
+    <span className="txt-swap-box">
+      <span className="txt-swap-primary">{children}</span>
+      <span className="txt-swap-clone" aria-hidden="true">{children}</span>
+    </span>
+  );
+}
+
+// Executive per-letter masked baseline reveal (one-shot on scroll or hero load)
+function LetterRevealText({ text, hero = false, startIndex = 0, stepMs = 20 }) {
+  const words = text.split(' ');
+  let runningIdx = startIndex;
+
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true" className={`txt-char-seq ${hero ? 'txt-char-hero' : ''}`}>
+        {words.map((word, wIdx) => {
+          const chars = Array.from(word);
+          return (
+            <React.Fragment key={`${word}-${wIdx}`}>
+              <span className="txt-char-word">
+                {chars.map((ch, cIdx) => {
+                  const idx = runningIdx++;
+                  return (
+                    <span key={`${ch}-${cIdx}`} className="txt-char-mask">
+                      <span
+                        className="txt-char-inner"
+                        style={{ '--c-idx': idx, '--c-step': `${stepMs}ms` }}
+                      >
+                        {ch}
+                      </span>
+                    </span>
+                  );
+                })}
+              </span>
+              {wIdx < words.length - 1 ? ' ' : ''}
+            </React.Fragment>
+          );
+        })}
+      </span>
+    </>
+  );
+}
+
+// One-shot GPU-smooth statistic number counter
+function CountUpNumber({ end, start = 0, prefix = '', suffix = '', duration = 1150 }) {
+  const spanRef = useRef(null);
+  const hasAnimatedRef = useRef(false);
+  const [displayVal, setDisplayVal] = useState(end);
+
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el) return undefined;
+
+    if (
+      typeof window === 'undefined' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return undefined;
+    }
+
+    let rafId = null;
+    const runCount = () => {
+      if (hasAnimatedRef.current) return;
+      hasAnimatedRef.current = true;
+      const t0 = performance.now();
+      const tick = (now) => {
+        const progress = Math.min((now - t0) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(start + (end - start) * eased);
+        setDisplayVal(current);
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+      setDisplayVal(start);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            runCount();
+            observer.disconnect();
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [end, start, duration]);
+
+  return (
+    <span ref={spanRef} className="stat-count-num">
+      {prefix}
+      {displayVal}
+      {suffix}
+    </span>
+  );
+}
+
+// Tastora-style word-by-word masked baseline reveal
+function WordRevealText({ text }) {
+  const words = text.split(' ');
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true" className="txt-word-seq">
+        {words.map((word, idx) => (
+          <React.Fragment key={`${word}-${idx}`}>
+            <span className="txt-word-mask">
+              <span className="txt-word-inner" style={{ '--w-idx': idx }}>
+                {word}
+              </span>
+            </span>
+            {idx < words.length - 1 ? ' ' : ''}
+          </React.Fragment>
+        ))}
+      </span>
+    </>
+  );
+}
+
 export default function App() {
   const [activeSection, setActiveSection] = useState('home');
+  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showBioModal, setShowBioModal] = useState(false);
-  const [showPhotoModal, setShowPhotoModal] = useState(false);
-  const [photoZoom, setPhotoZoom] = useState(1);
-  const [isFullscreenMode, setIsFullscreenMode] = useState(false);
-  const [aboutTab, setAboutTab] = useState('overview');
-  const [journeyPhase, setJourneyPhase] = useState('all');
-  const [selectedProductIndex, setSelectedProductIndex] = useState(0);
-  const [isProductAutoPlay, setIsProductAutoPlay] = useState(true);
-  const [isProductHovered, setIsProductHovered] = useState(false);
-  const [featuredPhotoIdx, setFeaturedPhotoIdx] = useState(0);
   const [formSubmitted, setFormSubmitted] = useState(false);
-  const [inquiryType, setInquiryType] = useState('Government Tender / GeM Procurement');
+  const [formError, setFormError] = useState('');
+  const [inquiryType, setInquiryType] = useState('Executive Consultation / Business Partnership');
   const [clientName, setClientName] = useState('');
   const [clientOrg, setClientOrg] = useState('');
   const [clientMsg, setClientMsg] = useState('');
-  const [selectedAwardPhoto, setSelectedAwardPhoto] = useState(null);
+  const [selectedAwardIndex, setSelectedAwardIndex] = useState(null);
+  const [selectedGalleryIndex, setSelectedGalleryIndex] = useState(null);
+  const [isAboutPhotoOpen, setIsAboutPhotoOpen] = useState(false);
+  const [featuredGalleryIndex, setFeaturedGalleryIndex] = useState(0);
+  const [isSpotlightPaused, setIsSpotlightPaused] = useState(false);
+  const [isGalleryInView, setIsGalleryInView] = useState(false);
+  const [spotlightCycleKey, setSpotlightCycleKey] = useState(0);
+  const gallerySectionRef = useRef(null);
+  const progressBarRef = useRef(null);
+  const touchStartXRef = useRef(null);
+  const touchMovedRef = useRef(false);
+  const awardTouchStartXRef = useRef(null);
+  const scrollAnimRef = useRef(null);
+  const programmaticTargetSectionRef = useRef(null);
 
-  // Lock body scroll and listen for Escape key when lightbox is open
+  const activeGalleryPhoto = GALLERY_PHOTOS[featuredGalleryIndex];
+  const isGalleryAutoPaused =
+    !isGalleryInView || isSpotlightPaused || selectedGalleryIndex !== null;
+
+  const selectedAwardPhoto =
+    selectedAwardIndex !== null ? AWARD_CEREMONY_PHOTOS[selectedAwardIndex] : null;
+  const selectedGalleryPhoto =
+    selectedGalleryIndex !== null ? GALLERY_PHOTOS[selectedGalleryIndex] : null;
+
+  const openAwardPhoto = (idx) => {
+    setSelectedAwardIndex(idx);
+  };
+
+  const stepAwardPhoto = (delta) => {
+    if (selectedAwardIndex === null) return;
+    setSelectedAwardIndex(
+      (prev) => (prev + delta + AWARD_CEREMONY_PHOTOS.length) % AWARD_CEREMONY_PHOTOS.length
+    );
+  };
+
+  const handleAwardTouchStart = (e) => {
+    awardTouchStartXRef.current = e.touches[0].clientX;
+  };
+
+  const handleAwardTouchEnd = (e) => {
+    if (awardTouchStartXRef.current === null) return;
+    const dx = e.changedTouches[0].clientX - awardTouchStartXRef.current;
+    awardTouchStartXRef.current = null;
+    if (Math.abs(dx) > 36) {
+      stepAwardPhoto(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const selectFeaturedPhoto = (idx) => {
+    setFeaturedGalleryIndex(idx);
+    setSpotlightCycleKey((k) => k + 1);
+  };
+
+  const stepFeaturedPhoto = (delta) => {
+    setFeaturedGalleryIndex((prev) => (prev + delta + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length);
+    setSpotlightCycleKey((k) => k + 1);
+  };
+
+  const openGalleryPhoto = (idx) => {
+    setFeaturedGalleryIndex(idx);
+    setSelectedGalleryIndex(idx);
+    setSpotlightCycleKey((k) => k + 1);
+  };
+
+  const stepGalleryPhoto = (delta) => {
+    if (selectedGalleryIndex === null) return;
+    const next = (selectedGalleryIndex + delta + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length;
+    setSelectedGalleryIndex(next);
+    setFeaturedGalleryIndex(next);
+    setSpotlightCycleKey((k) => k + 1);
+  };
+
+  const handleGalleryTouchStart = (e) => {
+    touchStartXRef.current = e.touches[0].clientX;
+    touchMovedRef.current = false;
+  };
+
+  const handleGalleryTouchMove = (e) => {
+    if (touchStartXRef.current === null) return;
+    if (Math.abs(e.touches[0].clientX - touchStartXRef.current) > 12) {
+      touchMovedRef.current = true;
+    }
+  };
+
+  const handleGalleryTouchEnd = (e) => {
+    if (touchStartXRef.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(dx) > 36) {
+      touchMovedRef.current = true;
+      stepFeaturedPhoto(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const handleGalleryKeyDown = (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepFeaturedPhoto(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepFeaturedPhoto(1);
+    }
+  };
+
+  // Preload & decode all Gallery photos (visible center/neighbors first) so slider renders instantly
+  useEffect(() => {
+    const preloadOrder = [0, 1, 9, 2, 8, 3, 7, 4, 6, 5];
+    const imgs = [];
+    preloadOrder.forEach((idx) => {
+      const photo = GALLERY_PHOTOS[idx];
+      if (!photo) return;
+      const img = new Image();
+      img.decoding = 'sync';
+      img.src = photo.src;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+      imgs.push(img);
+    });
+    return () => {
+      imgs.length = 0;
+    };
+  }, []);
+
+  // Observe when Gallery enters viewport so auto-advance runs only while visible
+  useEffect(() => {
+    const el = gallerySectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsGalleryInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsGalleryInView(entry.isIntersecting),
+      { threshold: 0.18 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Auto-advance 3D Card Slider every 4.2s (pauses on hover, lightbox open, offscreen, or reduced motion)
+  useEffect(() => {
+    if (isGalleryAutoPaused) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setFeaturedGalleryIndex((prev) => (prev + 1) % GALLERY_PHOTOS.length);
+      setSpotlightCycleKey((k) => k + 1);
+    }, 4200);
+
+    return () => window.clearTimeout(timer);
+  }, [isGalleryAutoPaused, spotlightCycleKey]);
+
+  // Lock body scroll and listen for keyboard navigation when photo lightbox is open
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (showPhotoModal) {
-          setShowPhotoModal(false);
-          setPhotoZoom(1);
+        if (selectedAwardIndex !== null) setSelectedAwardIndex(null);
+        if (selectedGalleryIndex !== null) setSelectedGalleryIndex(null);
+        if (isAboutPhotoOpen) setIsAboutPhotoOpen(false);
+      } else if (selectedAwardIndex !== null) {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setSelectedAwardIndex(
+            (prev) => (prev + 1) % AWARD_CEREMONY_PHOTOS.length
+          );
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setSelectedAwardIndex(
+            (prev) => (prev - 1 + AWARD_CEREMONY_PHOTOS.length) % AWARD_CEREMONY_PHOTOS.length
+          );
         }
-        if (selectedAwardPhoto) {
-          setSelectedAwardPhoto(null);
+      } else if (selectedGalleryIndex !== null) {
+        if (e.key === 'ArrowRight') {
+          const next = (selectedGalleryIndex + 1) % GALLERY_PHOTOS.length;
+          setSelectedGalleryIndex(next);
+          setFeaturedGalleryIndex(next);
+          setSpotlightCycleKey((k) => k + 1);
+        } else if (e.key === 'ArrowLeft') {
+          const next = (selectedGalleryIndex - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length;
+          setSelectedGalleryIndex(next);
+          setFeaturedGalleryIndex(next);
+          setSpotlightCycleKey((k) => k + 1);
         }
       }
     };
 
-    if (showPhotoModal || selectedAwardPhoto) {
+    if (selectedAwardIndex !== null || selectedGalleryIndex !== null || isAboutPhotoOpen) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     } else {
@@ -390,36 +590,17 @@ export default function App() {
       document.body.style.overflow = 'unset';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [showPhotoModal, selectedAwardPhoto]);
+  }, [selectedAwardIndex, selectedGalleryIndex, isAboutPhotoOpen]);
 
-  // Track fullscreen mode
+  // Journey Animation trigger on section change
   useEffect(() => {
-    const onFullscreenChange = () => {
-      setIsFullscreenMode(!!document.fullscreenElement);
-    };
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
-  }, []);
-
-  // Auto-play sequence for 3 products (transitions every 6 seconds, pauses while user hovers to read)
-  useEffect(() => {
-    if (!isProductAutoPlay || isProductHovered) return;
-    const interval = setInterval(() => {
-      setSelectedProductIndex((prev) => (prev + 1) % SHOWCASE_PRODUCTS.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [isProductAutoPlay, isProductHovered]);
-
-  // Journey & Product Animation trigger on section change
-  useEffect(() => {
-    const animElements = document.querySelectorAll('.journey-anim, .product-anim');
+    const animElements = document.querySelectorAll('.journey-anim');
     animElements.forEach((el) => el.classList.add('in-view'));
   }, [activeSection]);
 
   // Sync active section with URL hash on load and hash change
-  // Sync active section with URL hash on load and hash change
   useEffect(() => {
-    const validSections = ['home', 'about', 'journey', 'innovations', 'awards', 'contact'];
+    const validSections = ['home', 'about', 'journey', 'awards', 'gallery', 'contact'];
     const syncFromHash = () => {
       const hash = window.location.hash.replace('#', '');
       if (validSections.includes(hash)) {
@@ -452,19 +633,34 @@ export default function App() {
       { id: 'home', el: null },
       { id: 'about', el: null },
       { id: 'journey', el: null },
-      { id: 'innovations', el: null },
       { id: 'awards', el: null },
+      { id: 'gallery', el: null },
       { id: 'contact', el: null },
     ];
 
     const handleScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 24);
+
+      if (progressBarRef.current) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docHeight > 0 ? Math.min(Math.max(y / docHeight, 0), 1) : 0;
+        progressBarRef.current.style.transform = `scaleX(${ratio})`;
+      }
+
+      if (programmaticTargetSectionRef.current) {
+        return;
+      }
+
       // Check if user has reached the bottom of the page
-      if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 60)) {
+      if ((window.innerHeight + y) >= (document.documentElement.scrollHeight - 12)) {
         setActiveSection('contact');
         return;
       }
 
-      const scrollPosition = window.scrollY + 160;
+      const header = document.querySelector('.site-header');
+      const headerHeight = header ? header.offsetHeight : 72;
+      const scrollPosition = window.scrollY + headerHeight + 90;
       for (let i = navSections.length - 1; i >= 0; i--) {
         const item = navSections[i];
         const el = item.el || document.getElementById(item.id);
@@ -480,6 +676,7 @@ export default function App() {
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -497,8 +694,8 @@ export default function App() {
 
     const observer = new IntersectionObserver(observerCallback, {
       root: null,
-      rootMargin: '0px 0px -40px 0px',
-      threshold: 0.06,
+      rootMargin: '0px 0px -24px 0px',
+      threshold: 0.04,
     });
 
     const elements = document.querySelectorAll('.reveal-on-scroll');
@@ -507,24 +704,118 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
-  const toggleBrowserFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch((err) => {
-        console.warn("Fullscreen request error:", err);
-      });
-    } else {
-      document.exitFullscreen?.().catch((err) => {
-        console.warn("Exit fullscreen error:", err);
-      });
+  // Subtle GPU-Accelerated Parallax Effect on Home Hero Photo while scrolling down
+  useEffect(() => {
+    const heroBg = document.querySelector('.hero-all-screen-bg');
+    if (!heroBg || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
     }
-  };
+
+    let rafId = null;
+    const updateParallax = () => {
+      if (window.innerWidth >= 992 && window.scrollY <= window.innerHeight) {
+        const offset = Math.round(window.scrollY * 0.16);
+        heroBg.style.setProperty('--hero-parallax-y', `${offset}px`);
+      } else {
+        heroBg.style.setProperty('--hero-parallax-y', '0px');
+      }
+      rafId = null;
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
+    const nameClean = clientName.trim();
+    const msgClean = clientMsg.trim();
+    if (!nameClean || !msgClean) {
+      setFormSubmitted(false);
+      setFormError('Please enter your name and a brief message before sending.');
+      return;
+    }
+    setFormError('');
     setFormSubmitted(true);
-    const textMsg = `Hello Mrs. Sujata Bachhav, my name is ${clientName} (${clientOrg || 'Individual'}). Regarding ${inquiryType}: ${clientMsg}`;
+    const textMsg = `Hello Mrs. Sujata Bachhav, my name is ${nameClean} (${clientOrg.trim() || 'Individual'}). Regarding ${inquiryType}: ${msgClean}`;
     const whatsappUrl = `https://wa.me/919923810197?text=${encodeURIComponent(textMsg)}`;
     window.open(whatsappUrl, '_blank');
+  };
+
+  const smoothScrollToY = (targetY, targetSectionId = null) => {
+    if (scrollAnimRef.current) {
+      scrollAnimRef.current.cancel();
+      scrollAnimRef.current = null;
+    }
+
+    if (
+      typeof window === 'undefined' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      programmaticTargetSectionRef.current = null;
+      window.scrollTo(0, targetY);
+      return;
+    }
+
+    const startY = window.pageYOffset;
+    const distance = targetY - startY;
+    if (Math.abs(distance) < 4) {
+      programmaticTargetSectionRef.current = null;
+      window.scrollTo(0, targetY);
+      return;
+    }
+
+    programmaticTargetSectionRef.current = targetSectionId;
+    const duration = 620;
+    const startTime = performance.now();
+    let cancelled = false;
+    let rafId = null;
+
+    const cleanup = () => {
+      window.removeEventListener('wheel', cancelOnInput);
+      window.removeEventListener('touchstart', cancelOnInput);
+    };
+
+    const cancelOnInput = () => {
+      cancelled = true;
+      programmaticTargetSectionRef.current = null;
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      scrollAnimRef.current = null;
+      cleanup();
+    };
+
+    scrollAnimRef.current = { cancel: cancelOnInput };
+    window.addEventListener('wheel', cancelOnInput, { passive: true, once: true });
+    window.addEventListener('touchstart', cancelOnInput, { passive: true, once: true });
+
+    const step = (now) => {
+      if (cancelled) return;
+      const t = Math.min((now - startTime) / duration, 1);
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      window.scrollTo(0, startY + distance * eased);
+      if (t < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        window.scrollTo(0, targetY);
+        scrollAnimRef.current = null;
+        cleanup();
+        window.setTimeout(() => {
+          programmaticTargetSectionRef.current = null;
+        }, 60);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
   };
 
   const handleNavClick = (sectionId, e) => {
@@ -533,7 +824,7 @@ export default function App() {
     setMobileMenuOpen(false);
 
     if (sectionId === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      smoothScrollToY(0, 'home');
       if (window.history.pushState) window.history.pushState(null, '', '#home');
       return;
     }
@@ -545,10 +836,7 @@ export default function App() {
       const rect = el.getBoundingClientRect();
       const targetY = rect.top + window.pageYOffset - headerHeight;
 
-      window.scrollTo({
-        top: Math.max(0, targetY),
-        behavior: 'smooth'
-      });
+      smoothScrollToY(Math.max(0, targetY), sectionId);
 
       if (window.history.pushState) {
         window.history.pushState(null, '', `#${sectionId}`);
@@ -556,10 +844,16 @@ export default function App() {
     }
   };
 
-  const handleProductEnquiry = (inquiryScope, e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    setInquiryType(inquiryScope);
-    handleNavClick('contact');
+  const rawSectionIdx = SECTION_ORDER.indexOf(activeSection);
+  const activeSectionIdx = rawSectionIdx === -1 ? 0 : rawSectionIdx;
+  const canGoPrevSection = activeSectionIdx > 0;
+  const canGoNextSection = activeSectionIdx < SECTION_ORDER.length - 1;
+
+  const handleStepSection = (direction) => {
+    const nextIdx = activeSectionIdx + direction;
+    if (nextIdx >= 0 && nextIdx < SECTION_ORDER.length) {
+      handleNavClick(SECTION_ORDER[nextIdx]);
+    }
   };
 
   return (
@@ -567,12 +861,19 @@ export default function App() {
       {/* --------------------------------------------------------------------------
           1. NAVBAR / HEADER (Clean, Single Line, Dark #031c17)
           -------------------------------------------------------------------------- */}
-      <header className="site-header">
+      <header className={`site-header ${isScrolled ? 'is-scrolled' : ''}`}>
+        <span ref={progressBarRef} className="header-scroll-progress" aria-hidden="true"></span>
         <div className="container">
           <div className="navbar-inner">
             <a href="#home" className="navbar-brand-clean" onClick={(e) => handleNavClick('home', e)}>
-              <span className="brand-name-text">
-                MRS. SUJATA PRASHANT BACHHAV<span className="brand-dot">.</span>
+              <span className="brand-monogram" aria-hidden="true">SB</span>
+              <span className="brand-lockup-text">
+                <span className="brand-name-text">
+                  MRS. SUJATA PRASHANT BACHHAV
+                </span>
+                <span className="brand-subtitle-text">
+                  DIRECTOR • AARYA INNOVTECH PVT. LTD.
+                </span>
               </span>
             </a>
 
@@ -580,32 +881,32 @@ export default function App() {
               <ul className={`nav-menu ${mobileMenuOpen ? 'mobile-open' : ''}`}>
                 <li>
                   <a href="#home" className={`nav-link-btn ${activeSection === 'home' ? 'active' : ''}`} onClick={(e) => handleNavClick('home', e)}>
-                    Home
+                    <SlideSwapText>Home</SlideSwapText>
                   </a>
                 </li>
                 <li>
                   <a href="#about" className={`nav-link-btn ${activeSection === 'about' ? 'active' : ''}`} onClick={(e) => handleNavClick('about', e)}>
-                    About
+                    <SlideSwapText>About</SlideSwapText>
                   </a>
                 </li>
                 <li>
                   <a href="#journey" className={`nav-link-btn ${activeSection === 'journey' ? 'active' : ''}`} onClick={(e) => handleNavClick('journey', e)}>
-                    Journey
-                  </a>
-                </li>
-                <li>
-                  <a href="#innovations" className={`nav-link-btn ${activeSection === 'innovations' ? 'active' : ''}`} onClick={(e) => handleNavClick('innovations', e)}>
-                    Product
+                    <SlideSwapText>Journey</SlideSwapText>
                   </a>
                 </li>
                 <li>
                   <a href="#awards" className={`nav-link-btn ${activeSection === 'awards' ? 'active' : ''}`} onClick={(e) => handleNavClick('awards', e)}>
-                    Award
+                    <SlideSwapText>Awards</SlideSwapText>
+                  </a>
+                </li>
+                <li>
+                  <a href="#gallery" className={`nav-link-btn ${activeSection === 'gallery' ? 'active' : ''}`} onClick={(e) => handleNavClick('gallery', e)}>
+                    <SlideSwapText>Gallery</SlideSwapText>
                   </a>
                 </li>
                 <li>
                   <a href="#contact" className={`nav-link-btn ${activeSection === 'contact' ? 'active' : ''}`} onClick={(e) => handleNavClick('contact', e)}>
-                    Contact Me
+                    <SlideSwapText>Contact</SlideSwapText>
                   </a>
                 </li>
 
@@ -615,8 +916,8 @@ export default function App() {
                     <a href="tel:+919923810197" className="mobile-quick-call">
                       📞 +91 9923810197
                     </a>
-                    <a href="mailto:director@aaryainnovtech.com" className="mobile-quick-email">
-                      ✉️ director@aaryainnovtech.com
+                    <a href="mailto:Director@aaryainnovtech.com" className="mobile-quick-email">
+                      ✉️ Director@aaryainnovtech.com
                     </a>
                   </div>
                 </li>
@@ -624,18 +925,9 @@ export default function App() {
             </nav>
 
             <div className="nav-contact-group">
-              <a href="mailto:director@aaryainnovtech.com" className="header-contact-pill header-contact-email" title="Email Mrs. Sujata Bachhav">
-                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" /></svg>
-                <span>director@aaryainnovtech.com</span>
-              </a>
-
-              <a href="tel:+919923810197" className="header-contact-pill header-contact-phone" title="Call Mrs. Sujata Bachhav">
-                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" /></svg>
-                <span>+91 9923810197</span>
-              </a>
-
               <a href="#contact" className="btn-header-connect" onClick={(e) => handleNavClick('contact', e)}>
-                Let's Connect
+                <SlideSwapText>Let's Connect</SlideSwapText>
+                <span className="btn-arrow">→</span>
               </a>
             </div>
 
@@ -655,8 +947,6 @@ export default function App() {
       </header>
 
       {/* --------------------------------------------------------------------------
-      {/* --------------------------------------------------------------------------
-      {/* --------------------------------------------------------------------------
           2. HERO SECTION (Full Home Page Screen Photo Background)
           -------------------------------------------------------------------------- */}
       <section id="home" className="hero-fullscreen-section">
@@ -665,13 +955,18 @@ export default function App() {
           {/* Ambient blurred backdrop spreading across the entire screen */}
           <div className="hero-bg-ambient-fill"></div>
 
-          {/* Sharp direct full-height uncropped photo anchored to the right side */}
+          {/* Full-screen wide photo on desktop, portrait on mobile */}
           <div className="hero-bg-photo-anchor">
-            <img
-              src="/sujata-bachhav-real.jpg"
-              alt="Mrs. Sujata Prashant Bachhav, Director - Aarya Innovtech Pvt. Ltd."
-              className="hero-all-screen-img"
-            />
+            <picture className="hero-all-screen-picture">
+              <source media="(max-width: 991px)" srcSet="/sujata-bachhav-home.jpg" />
+              <img
+                src="/sujata-bachhav-home-wide.jpg"
+                alt="Mrs. Sujata Prashant Bachhav, Director - Aarya Innovtech Pvt. Ltd."
+                className="hero-all-screen-img"
+                fetchPriority="high"
+                decoding="async"
+              />
+            </picture>
             <div className="hero-bg-photo-edge-blend"></div>
           </div>
 
@@ -683,46 +978,40 @@ export default function App() {
         <div className="container hero-fullscreen-container">
           <div className="hero-fullscreen-content">
             {/* Grand Header: Full Name */}
-            <h1 className="hero-kb-title">
+            <h1 className="hero-kb-title hero-seq-heading">
               <span className="hero-kb-name">
-                <span className="hero-title-prefix">Mrs.</span> <span className="hero-title-name">Sujata Prashant Bachhav</span>
+                <span className="hero-title-prefix">
+                  <LetterRevealText text="Mrs." hero startIndex={0} stepMs={22} />
+                </span>{' '}
+                <span className="hero-title-name">
+                  <LetterRevealText text="Sujata Prashant Bachhav" hero startIndex={5} stepMs={22} />
+                </span>
               </span>
             </h1>
 
+            {/* Gold Category / Credentials Strip */}
+            <div className="hero-kb-orange-strip hero-seq-1">
+              <span className="cred-item">DIRECTOR – AARYA INNOVTECH PVT. LTD.</span>
+              <span className="cred-sep" aria-hidden="true"> • </span>
+              <span className="cred-item cred-item-line2">
+                PROPRIETOR – AARYA TECHNOLOGIES • <span className="nowrap-loc">📍 NASHIK, INDIA</span>
+              </span>
+            </div>
+
             {/* Subtitle */}
-            <h2 className="hero-kb-subtitle">
+            <h2 className="hero-kb-subtitle hero-seq-2">
               Industrialist | Entrepreneur | Technology Leader
             </h2>
 
-            {/* Gold Category / Credentials Strip */}
-            <div className="hero-kb-orange-strip">
-              DIRECTOR – AARYA INNOVTECH PVT. LTD. • PROPRIETOR – AARYA TECHNOLOGIES • <span className="nowrap-loc">📍 NASHIK, INDIA</span>
-            </div>
-
             {/* Executive Bio Description */}
-            <p className="hero-kb-description">
+            <p className="hero-kb-description hero-seq-3">
               Mrs. Sujata Prashant Bachhav is the Director of <strong>Aarya Innovtech Pvt. Ltd.</strong>, bringing
               over <strong>16+ years of professional leadership</strong> in industrial automation, eco-friendly sanitation technologies,
               enterprise management, research & development, and government tendering.
             </p>
 
-            {/* CTA Buttons Row */}
-            <div className="hero-kb-btn-row">
-              <a href="#about" className="kb-btn-dark">
-                Explore My Journey <span className="btn-arrow">→</span>
-              </a>
-              <a href="#awards" className="kb-btn-orange">
-                View Awards 🏆
-              </a>
-              <a href="#contact" className="kb-btn-outline">
-                Let's Connect →
-              </a>
-            </div>
-
-            {/* Domain Categories Strip */}
-            <div className="hero-kb-domains">
-              INDUSTRIAL AUTOMATION • SMART SANITATION • GeM TENDERING • MAKE IN MAHARASHTRA
-            </div>
+            {/* Delicate Editorial Divider */}
+            <div className="hero-editorial-divider hero-line-anim" aria-hidden="true"></div>
 
             {/* Bottom 4-Column Stat Highlight Cards */}
             <div className="hero-stat-cards-grid">
@@ -734,7 +1023,9 @@ export default function App() {
                   </svg>
                 </div>
                 <div className="hero-stat-info">
-                  <span className="hero-stat-val">16+ Years</span>
+                  <span className="hero-stat-val">
+                    <CountUpNumber start={0} end={16} suffix="+ Years" duration={1100} />
+                  </span>
                   <span className="hero-stat-lbl">Professional Experience</span>
                 </div>
               </div>
@@ -748,7 +1039,9 @@ export default function App() {
                 </div>
                 <div className="hero-stat-info">
                   <span className="hero-stat-val">B.E. Electronics</span>
-                  <span className="hero-stat-lbl">Batch of 2004</span>
+                  <span className="hero-stat-lbl">
+                    <CountUpNumber start={1990} end={2004} prefix="Batch of " duration={1150} />
+                  </span>
                 </div>
               </div>
 
@@ -761,7 +1054,9 @@ export default function App() {
                 </div>
                 <div className="hero-stat-info">
                   <span className="hero-stat-val">Aarya Technologies</span>
-                  <span className="hero-stat-lbl">Established 2012</span>
+                  <span className="hero-stat-lbl">
+                    <CountUpNumber start={1998} end={2012} prefix="Established " duration={1200} />
+                  </span>
                 </div>
               </div>
 
@@ -777,570 +1072,195 @@ export default function App() {
                 </div>
                 <div className="hero-stat-info">
                   <span className="hero-stat-val">Aarya Innovtech</span>
-                  <span className="hero-stat-lbl">Incorporated 2019</span>
+                  <span className="hero-stat-lbl">
+                    <CountUpNumber start={2005} end={2019} prefix="Incorporated " duration={1250} />
+                  </span>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-
-      {/* --------------------------------------------------------------------------
-          3. ABOUT SECTION (Executive Narrative Editorial Paragraphs Format)
-          -------------------------------------------------------------------------- */}
-      <section id="about" className="about-editorial-section">
-        <div className="container">
-          {/* Main Header with full navbar scroll clearance */}
-          <div className="about-editorial-header reveal-on-scroll">
-            <h2 className="about-editorial-title">
-              <span className="about-title-prefix">About</span> <span className="about-name-accent">Mrs. Sujata Prashant Bachhav</span>
-            </h2>
-            <p className="about-editorial-tagline">
-              Director | Aarya Innovtech Pvt. Ltd. • Proprietor | Aarya Technologies
-            </p>
-          </div>
-
-          <div className="about-fullscreen-grid">
-            {/* Left Column: Interactive Tabs Navigation & Content */}
-            <div className="about-left-pane reveal-on-scroll reveal-delay-1">
-              {/* Interactive Tabs Navigation */}
-              <div className="about-tabs-nav" role="tablist" aria-label="About Navigation">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={aboutTab === 'overview'}
-                  className={`about-tab-btn ${aboutTab === 'overview' ? 'active' : ''}`}
-                  onClick={() => setAboutTab('overview')}
-                >
-                  <span className="tab-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
-                      <path d="M9 22v-4h6v4" />
-                      <path d="M8 6h.01" />
-                      <path d="M16 6h.01" />
-                      <path d="M12 6h.01" />
-                      <path d="M12 10h.01" />
-                      <path d="M12 14h.01" />
-                      <path d="M16 10h.01" />
-                      <path d="M16 14h.01" />
-                      <path d="M8 10h.01" />
-                      <path d="M8 14h.01" />
-                    </svg>
-                  </span>
-                  <span className="tab-label">Executive Overview</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={aboutTab === 'journey'}
-                  className={`about-tab-btn ${aboutTab === 'journey' ? 'active' : ''}`}
-                  onClick={() => setAboutTab('journey')}
-                >
-                  <span className="tab-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                      <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                    </svg>
-                  </span>
-                  <span className="tab-label">Education & Journey</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={aboutTab === 'innovations'}
-                  className={`about-tab-btn ${aboutTab === 'innovations' ? 'active' : ''}`}
-                  onClick={() => setAboutTab('innovations')}
-                >
-                  <span className="tab-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="3" />
-                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                    </svg>
-                  </span>
-                  <span className="tab-label">Innovations & Products</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={aboutTab === 'leadership'}
-                  className={`about-tab-btn ${aboutTab === 'leadership' ? 'active' : ''}`}
-                  onClick={() => setAboutTab('leadership')}
-                >
-                  <span className="tab-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      <path d="m9 12 2 2 4-4" />
-                    </svg>
-                  </span>
-                  <span className="tab-label">Governance & Honors</span>
-                </button>
-              </div>
-
-              {/* Tab Panels */}
-              <div className="about-tab-content-card">
-                {aboutTab === 'overview' && (
-                  <div className="about-tab-panel animate-tab-fade">
-                    <p className="narrative-lead-paragraph">
-                      <strong>Mrs. Sujata Prashant Bachhav</strong> is an accomplished Industrialist, Technology Leader, and Director of <strong>Aarya Innovtech Pvt. Ltd.</strong>, as well as the Proprietor of <strong>Aarya Technologies</strong>, headquartered in Nashik, Maharashtra. Bringing over <strong>16+ years of multidisciplinary leadership</strong> across industrial automation, research & development, sustainable sanitation technologies, and government tendering, she combines rigorous electronics engineering mastery with strategic executive governance to deliver indigenous, high-impact innovations across more than 17 Indian states.
-                    </p>
-                    <p>
-                      Today, Mrs. Bachhav directs a multi-disciplinary engineering workforce of <strong>40+ qualified professionals</strong>, overseeing high-precision manufacturing facilities, multi-state project commissioning, and nationwide Annual Maintenance Contract (AMC) service networks. Under her executive stewardship, all enterprise products maintain rigorous compliance with <strong>ISO 9001:2015, CE, and MPCB (Maharashtra Pollution Control Board)</strong> certifications.
-                    </p>
-                  </div>
-                )}
-
-                {aboutTab === 'journey' && (
-                  <div className="about-tab-panel animate-tab-fade">
-                    <h3 className="narrative-prose-heading">
-                      🎓 Academic Foundation & Engineering Roots
-                    </h3>
-                    <p>
-                      Mrs. Bachhav earned her <strong>Bachelor of Engineering (B.E.) in Electronics from K. K. Wagh College of Engineering, Nashik (Batch of 2004)</strong>. Her professional journey commenced with an intensive 9-year tenure as an on-site Automation Engineer at Fox Controls, Nashik, gaining hands-on mastery over electrical schematics, control panels, PLC/HMI programming, and SCADA architecture.
-                    </p>
-                    <p>
-                      In 2010, she spearheaded the landmark creation of <em>“Geine”</em>, an innovative IT automation engineering tool developed specifically for Airport Baggage Handling Systems. <em>Geine</em> automated the generation of purchase order documentation, panel drawings, and PLC logic, dramatically accelerating project delivery and setting new benchmarks for error-free industrial execution.
-                    </p>
-                    <p>
-                      Equipped with deep domain expertise, she founded <strong>Aarya Technologies in 2012</strong>, delivering custom industrial control panels and turnkey factory automation. Recognizing the urgent national need for sustainable civic infrastructure, she founded <strong>Aarya Innovtech Pvt. Ltd. in 2019</strong>.
-                    </p>
-                  </div>
-                )}
-
-                {aboutTab === 'innovations' && (
-                  <div className="about-tab-panel animate-tab-fade">
-                    <h3 className="narrative-prose-heading">
-                      ⚙️ Core Technical Specializations & Patented Innovations
-                    </h3>
-                    <p>
-                      Her core areas of technological authority bridge heavy industrial automation and sustainable green sanitation. She is the innovator behind patented <strong>Electronic Eco-Toilets (E2T)</strong>, which incorporate contactless sensor-driven access, automated self-cleaning mechanisms, controlled flush cycles that conserve up to 70% water, and self-sustaining bio-digester bacterial colonies that convert organic waste into pathogen-free, odorless treated water.
-                    </p>
-                    <p>
-                      Her broader innovation portfolio includes indigenous <strong>Organic Waste Composters (OWC)</strong>, automated <strong>Sanitary Napkin Vending Machines and Incinerators</strong>, and intelligent <strong>Reverse Vending Machines (RVM)</strong> for plastic bottle and can recycling. These solutions have been successfully deployed across municipal corporations, smart cities, and tourist destinations in <strong>17+ Indian states</strong>.
-                    </p>
-                  </div>
-                )}
-
-                {aboutTab === 'leadership' && (
-                  <div className="about-tab-panel animate-tab-fade">
-                    <h3 className="narrative-prose-heading">
-                      🏛️ Government Tendering, Policy Governance & Nari Shakti
-                    </h3>
-                    <p>
-                      Mrs. Bachhav possesses authoritative mastery in <strong>Public Procurement and the Government e-Marketplace (GeM) Portal</strong>. She routinely navigates complex central and state government tender underwriting, transparent L1 competitive bidding, OEM vendor assessments, digital invoicing, and compliance verification, positioning Aarya Innovtech as a trusted tier-1 OEM supplier for government departments and PSUs.
-                    </p>
-                    <p>
-                      Active in public governance and industrial policy, Mrs. Bachhav serves as an <strong>Executive Member of the Industry Skill Development & Entrepreneurship Department, Government of Maharashtra</strong>. Concurrently, she serves as an <strong>Executive Member & GeM Coordinator for Laghu Udyog Bharati (LUB), Nashik</strong>, mentoring MSMEs in leveraging digital public procurement for scalable growth.
-                    </p>
-                    <p>
-                      In recognition of her exceptional contributions to manufacturing and societal progress, she was honored with the prestigious <strong>State Level Nari Shakti Samman Puraskar 2026</strong>. As a pioneering woman founder in heavy manufacturing, she remains a steadfast champion of women in STEM and self-reliant indigenous production aligned with the national <em>Make in India</em> mission.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Right Column: Guiding Philosophy & Official Connect Card */}
-            <div className="about-executive-card reveal-on-scroll reveal-delay-2">
-              <div className="about-executive-badge">
-                <span className="badge-dot"></span>
-                <span>EXECUTIVE MOTTO & DIRECT CONNECT</span>
-              </div>
-              
-              <h3 className="about-executive-motto">
-                “Ideas Engineered into Reality!”
-              </h3>
-              
-              <p className="about-executive-sub">
-                Combining engineering precision, technological innovation, and practical problem-solving to address real-world industrial and civic challenges.
-              </p>
-              
-              {/* Inline Official Contact & Dossier Actions */}
-              <div className="about-executive-actions">
-                
-                <a
-                  href="https://wa.me/919923810197?text=Hello%20Mrs.%20Sujata%20Bachhav%2C%20I%20would%20like%20to%20connect%20regarding%20Aarya%20Innovtech"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-exec-whatsapp"
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" className="btn-exec-svg">
-                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.04 7.5C8.86 7.5 8.57 7.57 8.32 7.84C8.07 8.11 7.37 8.76 7.37 10.1C7.37 11.44 8.35 12.73 8.49 12.92C8.63 13.11 10.37 15.89 13.1 16.96C15.35 17.84 15.82 17.67 16.31 17.62C16.8 17.58 17.89 16.97 18.12 16.33C18.35 15.69 18.35 15.13 18.28 15.02C18.21 14.91 18.02 14.84 17.74 14.7C17.46 14.56 16.08 13.88 15.82 13.79C15.57 13.69 15.38 13.65 15.2 13.93C15.01 14.2 14.49 14.84 14.33 15.02C14.17 15.21 14.01 15.23 13.73 15.09C13.45 14.95 12.56 14.66 11.5 13.72C10.68 12.98 10.12 12.07 9.96 11.79C9.8 11.51 9.94 11.36 10.08 11.22C10.21 11.09 10.37 10.88 10.51 10.72C10.65 10.56 10.7 10.44 10.79 10.26C10.88 10.07 10.84 9.91 10.77 9.77C10.7 9.63 10.14 8.27 9.91 7.71C9.69 7.17 9.46 7.24 9.29 7.24C9.13 7.23 8.94 7.23 8.76 7.23" />
-                  </svg>
-                  <span>Direct WhatsApp Inquiries</span>
-                </a>
-                
-                <a href="#journey" className="btn-exec-trajectory" onClick={(e) => handleNavClick('journey', e)}>
-                  <span>Explore Full Career Trajectory</span>
-                  <span className="btn-arrow">→</span>
-                </a>
-              </div>
-
-              {/* Interactive Contact Channels Grid */}
-              <div className="about-executive-contacts-grid">
-                <a href="mailto:director@aaryainnovtech.com" className="exec-channel-card" title="Send Official Email">
-                  <div className="channel-icon-badge">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                    </svg>
-                  </div>
-                  <div className="channel-meta">
-                    <span className="channel-label">Official Email</span>
-                    <span className="channel-val">director@aaryainnovtech.com</span>
-                  </div>
-                </a>
-
-                <a href="tel:+919923810197" className="exec-channel-card" title="Call Director Directly">
-                  <div className="channel-icon-badge">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                    </svg>
-                  </div>
-                  <div className="channel-meta">
-                    <span className="channel-label">Direct Phone</span>
-                    <span className="channel-val">+91 9923810197</span>
-                  </div>
-                </a>
-
-                <a href="https://aaryainnovtech.com" target="_blank" rel="noreferrer" className="exec-channel-card" title="Visit Official Website">
-                  <div className="channel-icon-badge">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="2" y1="12" x2="22" y2="12" />
-                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                    </svg>
-                  </div>
-                  <div className="channel-meta">
-                    <span className="channel-label">Corporate Website</span>
-                    <span className="channel-val">aaryainnovtech.com</span>
-                  </div>
-                </a>
-
-                <div className="exec-channel-card static" title="Location Headquarters">
-                  <div className="channel-icon-badge">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                  </div>
-                  <div className="channel-meta">
-                    <span className="channel-label">Executive Office</span>
-                    <span className="channel-val">Nashik, Maharashtra</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --------------------------------------------------------------------------
-          5. MY JOURNEY: FROM EMPLOYEE TO ENTREPRENEUR
-          -------------------------------------------------------------------------- */}
-      <section id="journey" className="journey-section">
-        <div className="container">
-          {/* Journey Hero Header */}
-          <div className="journey-hero-header reveal-on-scroll">
-            <h2 className="journey-hero-title">
-              <span className="journey-title-prefix">My Journey:</span> <span className="journey-title-name">From Employee to Entrepreneur</span>
-            </h2>
-            <p className="journey-hero-subtitle">Engineering Leadership • Industrial Automation • Sustainable Tech</p>
-          </div>
-
-          {/* Full-Width Grand Milestones Showcase Card */}
-          <div className="journey-fullwidth-card reveal-on-scroll reveal-delay-1">
-            {/* Top Toolbar: 4 Phase Switcher Tabs in 1 Line + Quick Nav Link */}
-            <div className="journey-toolbar">
-              <div className="journey-phase-tabs-row" role="tablist" aria-label="Career Phases">
-                <button
-                  type="button"
-                  className={`journey-phase-btn ${journeyPhase === 'all' ? 'active' : ''}`}
-                  onClick={() => setJourneyPhase('all')}
-                >
-                  <span className="phase-bullet"></span>
-                  <span className="phase-btn-label">All Milestones (2004–Today)</span>
-                  <span className="phase-count">7</span>
-                </button>
-                <button
-                  type="button"
-                  className={`journey-phase-btn ${journeyPhase === 'phase1' ? 'active' : ''}`}
-                  onClick={() => setJourneyPhase('phase1')}
-                >
-                  <span className="phase-bullet"></span>
-                  <span className="phase-btn-label">Phase I (2004): Engineering & Fox</span>
-                  <span className="phase-count">2</span>
-                </button>
-                <button
-                  type="button"
-                  className={`journey-phase-btn ${journeyPhase === 'phase2' ? 'active' : ''}`}
-                  onClick={() => setJourneyPhase('phase2')}
-                >
-                  <span className="phase-bullet"></span>
-                  <span className="phase-btn-label">Phase II (2010–16): Geine & Aarya</span>
-                  <span className="phase-count">3</span>
-                </button>
-                <button
-                  type="button"
-                  className={`journey-phase-btn ${journeyPhase === 'phase3' ? 'active' : ''}`}
-                  onClick={() => setJourneyPhase('phase3')}
-                >
-                  <span className="phase-bullet"></span>
-                  <span className="phase-btn-label">Phase III (2019–Now): Innovtech</span>
-                  <span className="phase-count">2</span>
-                </button>
-              </div>
-
-              <a href="#innovations" className="btn-journey-nav-header" onClick={(e) => handleNavClick('innovations', e)}>
-                <span>Explore Products</span>
-                <span className="btn-arrow">→</span>
+            {/* CTA Buttons Row */}
+            <div className="hero-kb-btn-row hero-seq-4">
+              <a href="#about" className="kb-btn-dark" onClick={(e) => handleNavClick('about', e)}>
+                <SlideSwapText>Explore My Journey</SlideSwapText> <span className="btn-arrow">→</span>
+              </a>
+              <a href="#awards" className="kb-btn-orange" onClick={(e) => handleNavClick('awards', e)}>
+                <SlideSwapText>View Awards</SlideSwapText>
+                <svg className="btn-trophy-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+              </a>
+              <a href="#contact" className="kb-btn-outline" onClick={(e) => handleNavClick('contact', e)}>
+                <SlideSwapText>Let's Connect</SlideSwapText> <span className="btn-arrow">→</span>
               </a>
             </div>
 
-            {/* Sub-Header: Phase Title & Metrics */}
-            <div className="journey-milestones-header">
-              <div className="milestones-header-title">
-                <span className="milestones-icon">⚡</span>
-                <span>
-                  {journeyPhase === 'all' && 'Complete Career Milestones Registry (2004 – Present)'}
-                  {journeyPhase === 'phase1' && 'Phase I: Engineering Foundation & Industrial Mastery (2004)'}
-                  {journeyPhase === 'phase2' && 'Phase II: Innovation & Entrepreneurial Growth (2010 – 2016)'}
-                  {journeyPhase === 'phase3' && 'Phase III: Corporate Leadership & Sustainable Impact (2019 – Present)'}
-                </span>
-              </div>
-            </div>
-
-            {/* Milestones Scrollable Registry */}
-            <div className="journey-milestones-scroller">
-              {JOURNEY_MILESTONES
-                .filter((m) => journeyPhase === 'all' || m.phase === journeyPhase)
-                .map((milestone) => (
-                  <div key={milestone.id} className={`journey-milestone-item ${milestone.year === 'Today' ? 'today-highlight' : ''}`}>
-                    <div className="milestone-indicator">
-                      <div className="milestone-icon-bubble">{milestone.icon}</div>
-                      <div className="milestone-line"></div>
-                    </div>
-                    <div className="milestone-card-content">
-                      <div className="milestone-card-top">
-                        <span className="milestone-year-pill">{milestone.year}</span>
-                        <span className="milestone-phase-tag">{milestone.category}</span>
-                      </div>
-                      <h4 className="milestone-title">{milestone.title}</h4>
-                      <p className="milestone-desc">{milestone.desc}</p>
-                    </div>
-                  </div>
-                ))}
+            {/* Domain Categories Strip */}
+            <div className="hero-kb-domains hero-seq-5">
+              <span className="hero-domain-chip">INDUSTRIAL AUTOMATION</span>
+              <span className="hero-domain-sep" aria-hidden="true">•</span>
+              <span className="hero-domain-chip">SMART SANITATION</span>
+              <span className="hero-domain-sep" aria-hidden="true">•</span>
+              <span className="hero-domain-chip">GeM TENDERING</span>
+              <span className="hero-domain-sep" aria-hidden="true">•</span>
+              <span className="hero-domain-chip">MAKE IN MAHARASHTRA</span>
             </div>
           </div>
         </div>
       </section>
 
+
       {/* --------------------------------------------------------------------------
-          6. PRODUCTS & SOLUTIONS - AARYA INNOVTECH PVT. LTD. (Smart Buddy® Portfolio)
-          Sequence-wise 6-Product Fullscreen Showcase
+          3. ABOUT SECTION (Clean Ivory Executive Profile — Centered Title,
+             Left Framed Portrait, Responsive Cards, Site-Wide Colour Match)
           -------------------------------------------------------------------------- */}
-      <section
-        id="innovations"
-        className="products-showcase-section"
-        onMouseEnter={() => setIsProductHovered(true)}
-        onMouseLeave={() => setIsProductHovered(false)}
-        style={{
-          backgroundImage: `linear-gradient(to right, rgba(255, 249, 240, 0.98) 0%, rgba(255, 249, 240, 0.92) 35%, rgba(255, 249, 240, 0.60) 48%, rgba(255, 249, 240, 0.15) 58%, rgba(255, 249, 240, 0) 70%), url('${SHOWCASE_PRODUCTS[selectedProductIndex].image}')`,
-          backgroundPosition: SHOWCASE_PRODUCTS[selectedProductIndex].bgPosition,
-          backgroundSize: SHOWCASE_PRODUCTS[selectedProductIndex].bgSize,
-          backgroundRepeat: 'no-repeat',
-        }}
-      >
-        <div className="container products-outer-container">
-          {/* Products & Solutions Section Heading at Top Left */}
-          <div className="products-section-header-top reveal-on-scroll">
-            <h2 className="products-page-main-heading">
-              <span className="products-title-prefix">Products</span> <span className="stylish-amp">&amp;</span> <span className="products-title-name">Solutions</span>
-            </h2>
+      <section id="about" className="about-editorial-section">
+        <div className="container">
+          <div className="about-centered-eyebrow-wrap reveal-on-scroll">
+            <span className="about-eyebrow">
+              <span className="about-eyebrow-line" aria-hidden="true"></span>
+              <LetterRevealText text="Executive Profile" stepMs={26} />
+              <span className="about-eyebrow-line about-eyebrow-line-right" aria-hidden="true"></span>
+            </span>
           </div>
 
-          <div className="products-left-layout-container">
-            {/* Left Column: Sequence Navigator + Editorial Narrative */}
-            <div className="products-left-editorial reveal-on-scroll reveal-delay-1">
+          <div className="about-clean-split">
+            {/* Right Column (Desktop / After Photo Mobile): Editorial Bio + Metrics */}
+            <div className="about-bio-col reveal-on-scroll">
 
-              {/* Editorial Header with Animation Key */}
-              <div className="products-editorial-header animate-product-content" key={`header-${SHOWCASE_PRODUCTS[selectedProductIndex].id}`}>
-              <div className="editorial-badge-row">
-                <span className="editorial-eyebrow">{SHOWCASE_PRODUCTS[selectedProductIndex].eyebrow}</span>
-                <span className="editorial-tech-badge">{SHOWCASE_PRODUCTS[selectedProductIndex].badge}</span>
+              <h2 className="about-know-heading reveal-on-scroll about-ed-1">
+                <LetterRevealText text="Get to know" startIndex={0} stepMs={18} />{' '}
+                <span className="about-know-accent">
+                  <LetterRevealText text="Mrs. Sujata Prashant Bachhav" startIndex={11} stepMs={18} />
+                </span>
+              </h2>
+
+              <div className="about-bio-paragraphs">
+                <p className="reveal-on-scroll about-ed-2">
+                  An accomplished Industrialist and Technology Leader based in Nashik, Maharashtra, she leads enterprise operations, R&amp;D, automation programming, admin &amp; finance, and government tendering on the <strong>GeM Portal</strong>.
+                </p>
+                <p className="reveal-on-scroll about-ed-3">
+                  Driven by a commitment to indigenous engineering under <em>Make in India</em>, she builds reliable, sustainable solutions for public infrastructure while mentoring women in STEM and modern manufacturing.
+                </p>
               </div>
-              <h3 className="products-editorial-title">{SHOWCASE_PRODUCTS[selectedProductIndex].title}</h3>
-              <span className="products-editorial-sub">{SHOWCASE_PRODUCTS[selectedProductIndex].subtitle}</span>
-            </div>
 
-            {/* Editorial Narrative with Animation Key */}
-            <div className="products-editorial-narrative animate-product-content" key={`narrative-${SHOWCASE_PRODUCTS[selectedProductIndex].id}`}>
-              <p className="editorial-lead-para">
-                {SHOWCASE_PRODUCTS[selectedProductIndex].leadPara}
-              </p>
-              <p className="editorial-body-para">
-                {SHOWCASE_PRODUCTS[selectedProductIndex].bodyPara}
-              </p>
-
-              {/* Key Technical Highlights Tags */}
-              <div className="product-highlights-tags">
-                {SHOWCASE_PRODUCTS[selectedProductIndex].tags.map((tag, tIdx) => (
-                  <span key={tIdx} className="product-tag-pill">
-                    <span className="tag-check">✓</span>
-                    <span>{tag}</span>
+              <div className="about-exec-metrics reveal-on-scroll about-ed-3">
+                <div className="about-metric-item">
+                  <span className="about-metric-kicker">MORE THAN</span>
+                  <span className="about-metric-val">
+                    <CountUpNumber start={0} end={16} duration={1100} />
+                    <span className="about-metric-unit">+ Yrs</span>
                   </span>
-                ))}
+                  <span className="about-metric-lbl">INDUSTRIAL LEADERSHIP</span>
+                </div>
+                <div className="about-metric-item">
+                  <span className="about-metric-kicker">ESTABLISHED</span>
+                  <span className="about-metric-val">
+                    <CountUpNumber start={1998} end={2012} duration={1200} />
+                    <span className="about-metric-unit"> Est.</span>
+                  </span>
+                  <span className="about-metric-lbl">AARYA TECHNOLOGIES</span>
+                </div>
+                <div className="about-metric-item">
+                  <span className="about-metric-kicker">INCORPORATED</span>
+                  <span className="about-metric-val">
+                    <CountUpNumber start={2005} end={2019} duration={1250} />
+                    <span className="about-metric-unit"> Inc.</span>
+                  </span>
+                  <span className="about-metric-lbl">AARYA INNOVTECH PVT. LTD.</span>
+                </div>
               </div>
-            </div>
 
-            {/* Direct Action CTAs + Sleek Minimal Dots Slider Navigation */}
-            <div className="products-editorial-footer-row">
-              <div className="products-editorial-actions">
-                <button
-                  type="button"
-                  className="btn-product-quote"
-                  onClick={(e) => handleProductEnquiry(SHOWCASE_PRODUCTS[selectedProductIndex].inquiryTopic, e)}
-                >
-                  <span>Enquire on GeM / Direct Quote</span>
-                  <span className="btn-arrow">→</span>
-                </button>
-                <a
-                  href={`https://wa.me/919923810197?text=Hello%20Mrs.%20Sujata%20Bachhav%2C%20I%20would%20like%20to%20enquire%20about%20${encodeURIComponent(SHOWCASE_PRODUCTS[selectedProductIndex].title)}.`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-product-wa"
-                >
-                  <span>💬 WhatsApp Inquiries</span>
+              <blockquote className="about-leadership-quote reveal-on-scroll about-ed-4">
+                <span className="about-quote-glyph" aria-hidden="true">&#8220;</span>
+                <WordRevealText text="“Engineering indigenous solutions with purpose, precision, and impact.”" />
+              </blockquote>
+
+              <div className="about-roles-block reveal-on-scroll about-ed-5">
+                <span className="about-block-label">Government &amp; Industry Leadership</span>
+                <div className="about-roles-grid">
+                  <div className="about-role-frosted-card about-role-card-1">
+                    <span className="about-role-frosted-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 21h18" />
+                        <path d="M5 21V7l7-4 7 4v14" />
+                        <path d="M9 21v-6h6v6" />
+                        <path d="M9 10h.01" />
+                        <path d="M15 10h.01" />
+                      </svg>
+                    </span>
+                    <div className="about-role-entry">
+                      <strong className="about-role-org">Industry Skill Development</strong>
+                      <span className="about-role-pos">Executive Member • Government of Maharashtra</span>
+                    </div>
+                  </div>
+                  <div className="about-role-frosted-card about-role-card-2">
+                    <span className="about-role-frosted-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="8" r="5" />
+                        <path d="M8.5 13 7 21l5-3 5 3-1.5-8" />
+                      </svg>
+                    </span>
+                    <div className="about-role-entry">
+                      <strong className="about-role-org">Laghu Udyog Bharati (LUB), Nashik</strong>
+                      <span className="about-role-pos">Executive Member &amp; GeM Coordinator</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="about-focus-strip reveal-on-scroll about-ed-6">
+                <span className="about-block-label">Core Focus Areas</span>
+                <div className="about-focus-pill">
+                  <span>GeM Tendering</span>
+                  <span className="about-focus-dot" aria-hidden="true">•</span>
+                  <span>Automation Programming</span>
+                  <span className="about-focus-dot" aria-hidden="true">•</span>
+                  <span>R&amp;D</span>
+                  <span className="about-focus-dot" aria-hidden="true">•</span>
+                  <span>Admin &amp; Finance</span>
+                  <span className="about-focus-dot" aria-hidden="true">•</span>
+                  <span>Operations</span>
+                </div>
+              </div>
+
+              <div className="about-cta-row reveal-on-scroll about-ed-7">
+                <a href="#journey" className="btn-about-primary" onClick={(e) => handleNavClick('journey', e)}>
+                  <SlideSwapText>Explore Journey</SlideSwapText>
+                  <span className="btn-arrow" aria-hidden="true">→</span>
+                </a>
+                <a href="#contact" className="btn-about-link" onClick={(e) => handleNavClick('contact', e)}>
+                  <SlideSwapText>Connect</SlideSwapText>
+                  <span className="btn-arrow" aria-hidden="true">→</span>
                 </a>
               </div>
-
-              {/* Minimalist Micro Dots Indicator */}
-              <div className="product-sleek-dots-nav" role="tablist" aria-label="Product Showcase Navigation">
-                <button
-                  type="button"
-                  className="btn-sleek-arrow"
-                  onClick={() => setSelectedProductIndex((prev) => (prev - 1 + SHOWCASE_PRODUCTS.length) % SHOWCASE_PRODUCTS.length)}
-                  title="Previous Product"
-                  aria-label="Previous"
-                >
-                  ‹
-                </button>
-                <div className="sleek-dots-group">
-                  {SHOWCASE_PRODUCTS.map((prod, idx) => (
-                    <button
-                      key={prod.id}
-                      type="button"
-                      className={`sleek-dot ${selectedProductIndex === idx ? 'active' : ''}`}
-                      onClick={() => setSelectedProductIndex(idx)}
-                      title={`0${idx + 1} - ${prod.shortName}`}
-                      aria-label={`Go to ${prod.shortName}`}
-                    >
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className="btn-sleek-arrow"
-                  onClick={() => setSelectedProductIndex((prev) => (prev + 1) % SHOWCASE_PRODUCTS.length)}
-                  title="Next Product"
-                  aria-label="Next"
-                >
-                  ›
-                </button>
-                <span className="sleek-counter-text">
-                  0{selectedProductIndex + 1} / 0{SHOWCASE_PRODUCTS.length}
-                </span>
-              </div>
             </div>
-          </div>
 
-          {/* Right visual space showcasing product cleanly */}
-          <div className="products-kiosk-visual-space" aria-hidden="true"></div>
-        </div>
-      </div>
-    </section>
-
-      {/* --------------------------------------------------------------------------
-          5. AWARDS & RECOGNITION (Mrs. Sujata Prashant Bachhav)
-          -------------------------------------------------------------------------- */}
-      <section id="awards" className="awards-page-section">
-        <div className="container awards-container">
-          {/* Header */}
-          <div className="awards-clean-header reveal-on-scroll">
-            <h2 className="awards-clean-title">
-              <span className="awards-title-prefix">Awards</span>
-            </h2>
-          </div>
-
-          <div className="awards-modern-layout">
-            {/* Left Column: Featured Ceremony Photo Spotlight */}
-            <div className="awards-photo-spotlight reveal-on-scroll reveal-delay-1">
-              <div 
-                className="spotlight-photo-frame"
-                onClick={() => setSelectedAwardPhoto(AWARD_CEREMONY_PHOTOS[featuredPhotoIdx])}
-                title="Click to view HD fullscreen"
-              >
-                <img 
-                  src={AWARD_CEREMONY_PHOTOS[featuredPhotoIdx].src} 
-                  alt={AWARD_CEREMONY_PHOTOS[featuredPhotoIdx].title}
-                  className="spotlight-active-img" 
-                />
-                <div className="spotlight-overlay-hint">
-                  <span>🔍 View Full HD</span>
-                </div>
-                <div className="spotlight-title-bar">
-                  <span className="spotlight-badge">🏆 Official Ceremony</span>
-                  <h4 className="spotlight-photo-name">{AWARD_CEREMONY_PHOTOS[featuredPhotoIdx].title}</h4>
-                </div>
-              </div>
-
-              {/* 3 Interactive Photo Switcher Thumbnails */}
-              <div className="spotlight-thumbs-row">
-                {AWARD_CEREMONY_PHOTOS.map((photo, idx) => (
+            {/* Left Column (Desktop / Mobile): Framed Portrait with Burgundy & Gold Border */}
+            <div className="about-photo-col reveal-on-scroll">
+              <div className="about-portrait-stage">
+                <span className="about-portrait-glow" aria-hidden="true"></span>
+                <div className="about-photo-frame">
                   <button
-                    key={photo.id}
                     type="button"
-                    className={`spotlight-thumb-btn ${featuredPhotoIdx === idx ? 'active' : ''}`}
-                    onClick={() => setFeaturedPhotoIdx(idx)}
+                    className="about-photo-btn"
+                    onClick={() => setIsAboutPhotoOpen(true)}
+                    aria-label="Open full portrait photo"
                   >
-                    <img src={photo.src} alt={photo.shortTitle} />
-                    <span>{photo.shortTitle}</span>
+                    <img
+                      src="/images/about-sujata-portrait.jpg"
+                      alt="Mrs. Sujata Prashant Bachhav"
+                      className="about-portrait-photo"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Right Column: 2x4 Grid of All 8 Citations (No Scrollbars, 100% Visible) */}
-            <div className="awards-registry-grid-pane reveal-on-scroll reveal-delay-2">
-              <div className="registry-grid-header">
-                <div className="registry-grid-title">
-                  <span className="registry-star-badge">★</span>
-                  <span className="registry-title-text">Official Accolades &amp; Honors Registry</span>
                 </div>
-                <span className="registry-grid-count">
-                  <span className="registry-live-dot"></span>
-                  8 Conferred Honors
-                </span>
-              </div>
-
-              <div className="accolades-cards-grid">
-                {AWARDS_LIST.map((award, index) => (
-                  <div key={award.id} className="accolade-card-item">
-                    <div className="accolade-card-header">
-                      <div className="accolade-icon-badge">
-                        <span className="accolade-icon">{award.icon}</span>
-                      </div>
-                      <span className="accolade-number">{String(index + 1).padStart(2, '0')}</span>
-                    </div>
-                    <div className="accolade-card-body">
-                      <h4 className="accolade-title">{award.title}</h4>
-                      <div className="accolade-tags">
-                        <span className="accolade-year">{award.year}</span>
-                      </div>
-                      <p className="accolade-citation">{award.citation}</p>
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           </div>
@@ -1348,194 +1268,515 @@ export default function App() {
       </section>
 
       {/* --------------------------------------------------------------------------
-          6. CONTACT SECTION (From PDF Page 1 & 2)
+          5. MY JOURNEY: 3-PHASE EXECUTIVE GRID (Clean, Zero Scrollbar)
+          -------------------------------------------------------------------------- */}
+      <section id="journey" className="journey-section">
+        <div className="container journey-clean-container">
+          <div className="journey-hero-header reveal-on-scroll">
+            <h2 className="journey-hero-title">
+              <span className="journey-title-prefix">
+                <LetterRevealText text="My Journey:" startIndex={0} stepMs={20} />
+              </span>{' '}
+              <span className="journey-title-name">
+                <LetterRevealText text="From Employee to Entrepreneur" startIndex={11} stepMs={16} />
+              </span>
+            </h2>
+            <div className="journey-heading-accent-line" aria-hidden="true"></div>
+            <p className="journey-hero-subtitle">
+              Engineering Leadership • Industrial Automation • Sustainable Tech
+            </p>
+          </div>
+
+          <div className="journey-phases-grid">
+            {JOURNEY_PHASES.map((phase, idx) => (
+              <article
+                key={phase.id}
+                className={`journey-phase-col reveal-on-scroll reveal-delay-${idx + 1} ${idx === 2 ? 'is-current-phase' : ''}`}
+              >
+                <span className="journey-phase-watermark" aria-hidden="true">{phase.num}</span>
+                <div className="journey-phase-head">
+                  <div className="journey-phase-meta">
+                    <span className="journey-phase-step">{phase.step}</span>
+                    <span className="journey-phase-period">{phase.period}</span>
+                  </div>
+                  <div className="journey-phase-title-row">
+                    <span className="journey-phase-icon" aria-hidden="true">
+                      {idx === 0 && (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="4" y="4" width="16" height="16" rx="2" />
+                          <rect x="9" y="9" width="6" height="6" />
+                          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+                        </svg>
+                      )}
+                      {idx === 1 && (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 2L15 8.5L22 9.3L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.3L9 8.5L12 2Z" />
+                        </svg>
+                      )}
+                      {idx === 2 && (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9h.01M9 13h.01M9 17h.01" />
+                        </svg>
+                      )}
+                    </span>
+                    <h3 className="journey-phase-title">{phase.title}</h3>
+                  </div>
+                </div>
+
+                <div className="journey-phase-timeline">
+                  {phase.items.map((item, itemIdx) => (
+                    <div
+                      key={itemIdx}
+                      className={`journey-step-item ${item.year === 'Today' ? 'is-today' : ''}`}
+                      style={{ '--step-idx': itemIdx }}
+                    >
+                      <span className="journey-step-dot" aria-hidden="true"></span>
+                      <span className="journey-step-year">{item.year}</span>
+                      <h4 className="journey-step-title">{item.title}</h4>
+                      <p className="journey-step-desc">{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="journey-phase-footer">
+                  <div className="journey-footer-top">
+                    <span className="journey-footer-dot" aria-hidden="true"></span>
+                    <div className="journey-footer-tags">
+                      {phase.tags.map((chip, chipIdx) => (
+                        <React.Fragment key={chip}>
+                          {chipIdx > 0 && (
+                            <span className="journey-footer-sep" aria-hidden="true">•</span>
+                          )}
+                          <span className="journey-footer-chip">
+                            {chip === '40+ Workforce' ? (
+                              <CountUpNumber start={0} end={40} suffix="+ Workforce" duration={1100} />
+                            ) : chip === '17+ States' ? (
+                              <CountUpNumber start={0} end={17} suffix="+ States" duration={1100} />
+                            ) : (
+                              chip
+                            )}
+                          </span>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="journey-footer-summary">{phase.summary}</p>
+                </div>
+
+                {idx < 2 && (
+                  <span className="journey-card-connector" aria-hidden="true">
+                    ›
+                  </span>
+                )}
+              </article>
+            ))}
+          </div>
+
+          <div className="journey-bottom-cta reveal-on-scroll">
+            <a
+              href="#awards"
+              className="btn-journey-clean-cta"
+              onClick={(e) => handleNavClick('awards', e)}
+            >
+              <SlideSwapText>Explore Awards</SlideSwapText>
+              <span className="btn-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------------------------------
+          5. AWARDS & RECOGNITION (3-Column Corporate Executive Showcase)
+          -------------------------------------------------------------------------- */}
+      <section id="awards" className="awards-page-section">
+        <div className="container awards-editorial-container">
+          <div className="awards-clean-header reveal-on-scroll">
+            <h2 className="awards-clean-title">
+              <span className="awards-title-prefix">
+                <LetterRevealText text="Awards" startIndex={0} stepMs={30} />
+              </span>{' '}
+              <span className="awards-title-amp">&amp;</span>{' '}
+              <span className="awards-title-accent">
+                <LetterRevealText text="Recognition" startIndex={7} stepMs={26} />
+              </span>
+            </h2>
+            <span className="awards-heading-underline" aria-hidden="true"></span>
+            <p className="awards-clean-subtitle">
+              Celebrating Excellence, Leadership &amp; Innovation.
+            </p>
+          </div>
+
+          <div className="awards-three-col-showcase">
+            {/* Left Column: 4 Animated Award Cards (Slide Left -> Right) */}
+            <div className="awards-side-col awards-col-left reveal-on-scroll reveal-delay-1">
+              {AWARDS_LIST.slice(0, 4).map((award, idx) => (
+                <article
+                  key={award.id}
+                  className={`award-editorial-entry award-card-anim award-delay-${idx + 1}`}
+                >
+                  <div className="award-card-head">
+                    <span className="award-entry-year">{award.year}</span>
+                  </div>
+                  <h3 className="award-entry-title">{award.title}</h3>
+                  <p className="award-entry-desc">{award.citation}</p>
+                </article>
+              ))}
+            </div>
+
+            {/* Center Column: Award Ceremony Photos Gallery (Fade & Zoom-in) */}
+            <div className="awards-center-gallery reveal-on-scroll reveal-delay-2">
+              {AWARD_CEREMONY_PHOTOS.map((photo, idx) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  className={`award-gallery-tile award-tile-anim award-tile-delay-${idx + 1}`}
+                  onClick={() => openAwardPhoto(idx)}
+                  aria-label={`View photo: ${photo.title}`}
+                  title={photo.title}
+                >
+                  <span className="award-tile-media">
+                    <img
+                      src={photo.src}
+                      alt={photo.title}
+                      style={{ objectPosition: photo.objectPos || 'center 25%' }}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span className="award-tile-caption">{photo.shortTitle}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Right Column: 4 Animated Award Cards (Slide Right -> Left) */}
+            <div className="awards-side-col awards-col-right reveal-on-scroll reveal-delay-3">
+              {AWARDS_LIST.slice(4, 8).map((award, idx) => (
+                <article
+                  key={award.id}
+                  className={`award-editorial-entry award-card-anim award-delay-${idx + 1}`}
+                >
+                  <div className="award-card-head">
+                    <span className="award-entry-year">{award.year}</span>
+                  </div>
+                  <h3 className="award-entry-title">{award.title}</h3>
+                  <p className="award-entry-desc">{award.citation}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------------------------------
+          5.5. GALLERY SECTION (Executive Editorial 3D Card Showcase)
+          -------------------------------------------------------------------------- */}
+      <section id="gallery" ref={gallerySectionRef} className="gallery-only-section">
+        <div className="container gallery-only-container gallery-3d-layout">
+          <div className="gallery-clean-header reveal-on-scroll">
+            <h2 className="gallery-clean-title">
+              <span className="gallery-title-prefix">
+                <LetterRevealText text="Gallery" startIndex={0} stepMs={34} />
+              </span>
+            </h2>
+            <span className="gallery-header-rule" aria-hidden="true"></span>
+            <p className="gallery-header-subtitle">Leadership • Events • Community</p>
+          </div>
+
+          <div
+            className="gallery-3d-stage"
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') setIsSpotlightPaused(true);
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse') setIsSpotlightPaused(false);
+            }}
+            onTouchStart={handleGalleryTouchStart}
+            onTouchMove={handleGalleryTouchMove}
+            onTouchEnd={handleGalleryTouchEnd}
+            onKeyDown={handleGalleryKeyDown}
+          >
+            <div className="gallery-3d-viewport">
+              <div className="gallery-3d-track">
+                {GALLERY_PHOTOS.map((photo, idx) => {
+                  const total = GALLERY_PHOTOS.length;
+                  let offset = idx - featuredGalleryIndex;
+                  if (offset > total / 2) offset -= total;
+                  if (offset < -total / 2) offset += total;
+
+                  let posClass = 'is-far-right';
+                  if (offset === 0) posClass = 'is-center';
+                  else if (offset === -1) posClass = 'is-prev-1';
+                  else if (offset === 1) posClass = 'is-next-1';
+                  else if (offset === -2) posClass = 'is-prev-2';
+                  else if (offset === 2) posClass = 'is-next-2';
+                  else if (offset < 0) posClass = 'is-far-left';
+
+                  const isCenter = offset === 0;
+                  const isHidden =
+                    posClass === 'is-far-left' || posClass === 'is-far-right';
+
+                  return (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      className={`gallery-3d-card ${posClass}`}
+                      onClick={() => {
+                        if (touchMovedRef.current) {
+                          touchMovedRef.current = false;
+                          return;
+                        }
+                        if (isCenter) openGalleryPhoto(idx);
+                        else selectFeaturedPhoto(idx);
+                      }}
+                      tabIndex={isHidden ? -1 : 0}
+                      aria-hidden={isHidden ? 'true' : undefined}
+                      aria-label={
+                        isCenter
+                          ? `Open full screen photo: ${photo.title}`
+                          : `Bring ${photo.title} to center`
+                      }
+                    >
+                      <span className="gallery-3d-matte">
+                        <img
+                          src={photo.src}
+                          alt={isHidden ? '' : photo.title}
+                          style={{ objectPosition: photo.objectPos }}
+                          loading="eager"
+                          decoding="sync"
+                          fetchPriority={
+                            isCenter || posClass === 'is-prev-1' || posClass === 'is-next-1'
+                              ? 'high'
+                              : 'auto'
+                          }
+                        />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="gallery-3d-floor-shadow" aria-hidden="true"></span>
+            </div>
+
+            {/* Clean 1-line caption below slider — zero overlay on photos */}
+            <div key={activeGalleryPhoto.id} className="gallery-3d-caption" aria-live="polite">
+              <span className="gallery-3d-caption-cat">{activeGalleryPhoto.category}</span>
+              <span className="gallery-3d-caption-sep" aria-hidden="true">•</span>
+              <span className="gallery-3d-caption-title">{activeGalleryPhoto.title}</span>
+            </div>
+
+            {/* Arrows Only Below Slider */}
+            <div
+              className="gallery-3d-controls"
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="gallery-3d-ctrl-arrow"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  stepFeaturedPhoto(-1);
+                }}
+                aria-label="Previous photo"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="gallery-3d-ctrl-arrow"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  stepFeaturedPhoto(1);
+                }}
+                aria-label="Next photo"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------------------------------
+          6. CONTACT SECTION (Clean Executive Directory & Inquiry Form)
           -------------------------------------------------------------------------- */}
       <section id="contact" className="contact-corporate-section">
         <div className="container">
           <div className="contact-header-centered reveal-on-scroll">
             <h2 className="contact-main-heading">
-              <span className="contact-title-prefix">Contact</span> <span className="contact-title-name">Mrs. Sujata Bachhav</span>
+              <span className="contact-title-prefix">
+                <LetterRevealText text="Contact" startIndex={0} stepMs={22} />
+              </span>{' '}
+              <span className="contact-title-name">
+                <LetterRevealText text="Mrs. Sujata Bachhav" startIndex={7} stepMs={18} />
+              </span>
             </h2>
-            <p className="contact-sub-tagline">Director — Aarya Innovtech Pvt. Ltd. • Proprietor — Aarya Technologies</p>
+            <span className="contact-heading-underline" aria-hidden="true"></span>
+            <p className="contact-sub-tagline">
+              <span>Director — Aarya Innovtech Pvt. Ltd.</span>
+              <span className="contact-sub-sep" aria-hidden="true"> • </span>
+              <span>Proprietor — Aarya Technologies</span>
+            </p>
           </div>
 
           <div className="contact-layout-grid">
+            {/* Left Card: Simple, Clean Direct Contact Details */}
             <div className="contact-info-card reveal-on-scroll reveal-delay-1">
-              <div className="contact-card-header">
-                <div className="contact-card-header-left">
-                  <div className="contact-card-badge-icon">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18M3 7v14M21 7v14M6 21V11M18 21V11M10 21V11M14 21V11M2 7l10-4 10 4"/></svg>
+              <div className="contact-card-simple-head">
+                <h3 className="contact-card-title">Get in Touch</h3>
+                <p className="contact-card-sublabel">Executive Office — Nashik, Maharashtra</p>
+              </div>
+
+              <div className="contact-clean-list">
+                <div className="channel-row">
+                  <div className="channel-icon-cube" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
                   </div>
-                  <div>
-                    <h3 className="contact-card-title">Official Direct Channels</h3>
-                    <div className="contact-card-sublabel">Verified Executive Office</div>
-                  </div>
-                </div>
-                <div className="contact-card-pill pill-active">
-                  <span className="pill-dot"></span>
-                  <span>Active Direct</span>
-                </div>
-              </div>
-
-              <div className="channel-row">
-                <div className="channel-icon-cube">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                </div>
-                <div className="channel-content-block">
-                  <div className="ch-tag">Official Email</div>
-                  <a href="mailto:director@aaryainnovtech.com" className="ch-value" style={{ display: 'block' }}>
-                    director@aaryainnovtech.com
-                  </a>
-                </div>
-              </div>
-
-              <div className="channel-row">
-                <div className="channel-icon-cube">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
-                </div>
-                <div className="channel-content-block">
-                  <div className="ch-tag">Direct Mobile Phone</div>
-                  <a href="tel:+919923810197" className="ch-value">
-                    +91 9923810197
-                  </a>
-                </div>
-              </div>
-
-              <div className="channel-row">
-                <div className="channel-icon-cube">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="2" y1="12" x2="22" y2="12" />
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                  </svg>
-                </div>
-                <div className="channel-content-block">
-                  <div className="ch-tag">Official Portals</div>
-                  <div className="ch-links-inline">
-                    <a href="https://aaryainnovtech.com/" target="_blank" rel="noreferrer" className="ch-value">
-                      aaryainnovtech.com
-                    </a>
-                    <span className="dot-sep">•</span>
-                    <a href="http://www.theaaryatechnologies.com" target="_blank" rel="noreferrer" className="ch-value">
-                      theaaryatechnologies.com
+                  <div className="channel-content-block">
+                    <div className="ch-tag">Email</div>
+                    <a href="mailto:Director@aaryainnovtech.com" className="ch-value">
+                      Director@aaryainnovtech.com
                     </a>
                   </div>
                 </div>
-              </div>
 
-              <div className="channel-row">
-                <div className="channel-icon-cube">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="4" y="2" width="16" height="20" rx="2" />
-                    <line x1="9" y1="22" x2="9" y2="22.01" />
-                    <line x1="15" y1="22" x2="15" y2="22.01" />
-                    <line x1="9" y1="6" x2="9" y2="6.01" />
-                    <line x1="15" y1="6" x2="15" y2="6.01" />
-                    <line x1="9" y1="10" x2="9" y2="10.01" />
-                    <line x1="15" y1="10" x2="15" y2="10.01" />
-                    <line x1="9" y1="14" x2="9" y2="14.01" />
-                    <line x1="15" y1="14" x2="15" y2="14.01" />
-                    <line x1="9" y1="18" x2="9" y2="18.01" />
-                    <line x1="15" y1="18" x2="15" y2="18.01" />
-                  </svg>
-                </div>
-                <div className="channel-content-block">
-                  <div className="ch-tag">Official Locations (Nashik)</div>
-                  <div className="ch-value address-text">
-                    <strong>Factory:</strong> D 104/1, Ambad MIDC - 422010
+                <div className="channel-row">
+                  <div className="channel-icon-cube" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
                   </div>
-                  <div className="ch-sub-address">
-                    <strong>Office:</strong> Sayali Darshan A, Panchavati - 422003
+                  <div className="channel-content-block">
+                    <div className="ch-tag">Phone</div>
+                    <a href="tel:+919923810197" className="ch-value">
+                      +91 9923810197
+                    </a>
                   </div>
                 </div>
-              </div>
 
-              {/* Professional Social Media Profiles */}
-              <div className="contact-social-row">
-                <span className="contact-social-label">Connect Online:</span>
-                <div className="contact-social-buttons">
-                  <a
-                    href="https://www.linkedin.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="contact-social-btn linkedin-btn"
-                    title="Connect with Mrs. Sujata Bachhav on LinkedIn"
-                  >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 1 0-.01-3.28 1.64 1.64 0 0 0 .01 3.28m1.39 9.74v-8.37H5.07v8.37h2.78z" />
+                <div className="channel-row">
+                  <div className="channel-icon-cube" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="2" y1="12" x2="22" y2="12" />
+                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                     </svg>
-                    <span>LinkedIn</span>
-                  </a>
-                  <a
-                    href="https://www.instagram.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="contact-social-btn instagram-btn"
-                    title="Follow on Instagram"
-                  >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                  </div>
+                  <div className="channel-content-block">
+                    <div className="ch-tag">Websites</div>
+                    <div className="ch-links-inline">
+                      <a href="https://aaryainnovtech.com/" target="_blank" rel="noreferrer" className="ch-value">
+                        aaryainnovtech.com
+                      </a>
+                      <span className="dot-sep">•</span>
+                      <a href="http://www.theaaryatechnologies.com" target="_blank" rel="noreferrer" className="ch-value">
+                        theaaryatechnologies.com
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="channel-row">
+                  <div className="channel-icon-cube" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
                     </svg>
-                    <span>Instagram</span>
-                  </a>
+                  </div>
+                  <div className="channel-content-block">
+                    <div className="ch-tag">Locations</div>
+                    <div className="ch-value address-text">
+                      <strong>Factory:</strong> S-27, Near Emerson, <span className="nowrap-loc">Ambad MIDC - 422010</span>
+                    </div>
+                    <div className="ch-sub-address">
+                      <strong>Nashik Office:</strong> Sayali Darshan A, <span className="nowrap-loc">Panchavati - 422003</span>
+                    </div>
+                    <div className="ch-sub-address ch-sub-address-wrap">
+                      <strong>Mumbai Office:</strong> Flat No.C-03, Maharashtra CHS Ltd., <span className="nowrap-loc">Parel, Mumbai - 400012</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="whatsapp-action-box">
+              <div className="contact-actions-footer">
                 <a
-                  href="https://wa.me/919923810197?text=Hello%20Mrs.%20Sujata%20Bachhav%2C%20I%20would%20like%20to%20connect%20regarding%20Aarya%20Innovtech%20and%20Smart%20Buddy"
+                  href="https://wa.me/919923810197?text=Hello%20Mrs.%20Sujata%20Bachhav%2C%20I%20would%20like%20to%20connect%20with%20you."
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-whatsapp-direct"
+                  className="contact-clean-pill primary-wa"
                 >
-                  <span className="wa-icon">💬</span>
-                  <span>Chat Directly on WhatsApp (+91 9923810197)</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/sujata-bachhav-8a84a0442?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-clean-pill"
+                  title="Connect on LinkedIn"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 1 0-.01-3.28 1.64 1.64 0 0 0 .01 3.28m1.39 9.74v-8.37H5.07v8.37h2.78z" />
+                  </svg>
+                  <span>LinkedIn</span>
+                </a>
+                <a
+                  href="https://www.instagram.com/sujatajadhavbachhav?evlk=Z2F3Nm5qamFnZDNh"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-clean-pill"
+                  title="Follow on Instagram"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                  </svg>
+                  <span>Instagram</span>
                 </a>
               </div>
             </div>
 
+            {/* Right Card: Clean Inquiry Form */}
             <div className="contact-form-card reveal-on-scroll reveal-delay-2">
-              <div className="contact-card-header">
-                <div className="contact-card-header-left">
-                  <div className="contact-card-badge-icon">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                  </div>
-                  <div>
-                    <h3 className="contact-card-title">Consultation &amp; Tender Inquiry Form</h3>
-                    <div className="contact-card-sublabel">Priority Dispatch • GeM Ready</div>
-                  </div>
-                </div>
-                <div className="contact-card-pill pill-priority">
-                  <span className="pill-dot gold"></span>
-                  <span>Priority Line</span>
-                </div>
+              <div className="contact-card-simple-head">
+                <h3 className="contact-card-title">Send an Inquiry</h3>
+                <p className="contact-card-sublabel">Business Partnerships, GeM Tenders &amp; Consultations</p>
               </div>
 
-              <form onSubmit={handleFormSubmit} className="contact-corporate-form">
+              <form onSubmit={handleFormSubmit} noValidate className="contact-corporate-form">
                 <div className="form-two-col">
                   <div className="field-group">
-                    <label className="field-label">Your Name:</label>
+                    <label className="field-label">Your Name</label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Rahul Sharma"
+                      placeholder="Full name"
                       className="form-control-input"
                       value={clientName}
-                      onChange={(e) => setClientName(e.target.value)}
+                      onChange={(e) => {
+                        setClientName(e.target.value);
+                        if (formError) setFormError('');
+                      }}
                     />
                   </div>
                   <div className="field-group">
-                    <label className="field-label">Organization / Municipality:</label>
+                    <label className="field-label">Organization / Institution</label>
                     <input
                       type="text"
-                      placeholder="e.g. Municipal Corp / Enterprise"
+                      placeholder="Company or department"
                       className="form-control-input"
                       value={clientOrg}
                       onChange={(e) => setClientOrg(e.target.value)}
@@ -1544,61 +1785,59 @@ export default function App() {
                 </div>
 
                 <div className="field-group">
-                  <label className="field-label">Inquiry Scope:</label>
+                  <label className="field-label">Inquiry Scope</label>
                   <select
                     className="form-control-input"
                     value={inquiryType}
                     onChange={(e) => setInquiryType(e.target.value)}
                   >
-                    <option value="Government Tender / GeM Procurement">Government Tender / GeM Procurement</option>
-                    <option value="Electronic ECO Toilets (E2T)">Electronic ECO Toilets (E2T) Deployment</option>
-                    <option value="Reverse Vending Machines (RVM)">Reverse Vending Machines (RVM) Order</option>
-                    <option value="Sanitary Napkin Vending & Incinerator">Sanitary Napkin Vending &amp; Incinerators</option>
-                    <option value="Custom Automation / SPM">Custom Industrial Automation &amp; SPM</option>
+                    <option value="Executive Consultation / Business Partnership">Executive Consultation / Business Partnership</option>
+                    <option value="Government Tender / GeM Collaboration">Government Tender / GeM Collaboration</option>
+                    <option value="Industrial Automation & R&D Inquiry">Industrial Automation &amp; R&amp;D Inquiry</option>
+                    <option value="Keynote / Institutional Invitation">Keynote / Institutional Invitation</option>
+                    <option value="General Inquiry">General Inquiry</option>
                   </select>
                 </div>
 
                 <div className="field-group">
-                  <label className="field-label">Message Details:</label>
+                  <label className="field-label">Message</label>
                   <textarea
                     rows="3"
                     required
-                    placeholder="Provide details about your project, volume, location, or tender requirements..."
+                    placeholder="Briefly share your inquiry, project scope, or schedule..."
                     className="form-control-input"
                     value={clientMsg}
-                    onChange={(e) => setClientMsg(e.target.value)}
+                    onChange={(e) => {
+                      setClientMsg(e.target.value);
+                      if (formError) setFormError('');
+                    }}
                   />
                 </div>
+
+                {formError && (
+                  <div className="contact-error-banner" role="alert">
+                    {formError}
+                  </div>
+                )}
 
                 <button
                   type="submit"
                   className="btn-contact-submit"
                 >
-                  <span>🚀</span>
-                  <span>Dispatch Inquiry to Mrs. Sujata Bachhav</span>
+                  <span>Send Inquiry</span>
+                  <span aria-hidden="true">→</span>
                 </button>
 
                 {formSubmitted && (
                   <div className="contact-success-banner">
                     <span className="success-icon">✓</span>
-                    <span>Inquiry dispatched successfully! Opening WhatsApp channel.</span>
+                    <span>Inquiry ready! Opening WhatsApp to connect directly.</span>
                   </div>
                 )}
 
-                <div className="form-trust-features">
-                  <span className="trust-item">
-                    <span className="trust-icon">⚡</span>
-                    <span>Direct WhatsApp Dispatch</span>
-                  </span>
-                  <span className="trust-item">
-                    <span className="trust-icon">🔒</span>
-                    <span>Official Executive Channel</span>
-                  </span>
-                  <span className="trust-item">
-                    <span className="trust-icon">📄</span>
-                    <span>GeM Tender Ready</span>
-                  </span>
-                </div>
+                <p className="contact-form-note">
+                  Direct executive response via official email or WhatsApp.
+                </p>
               </form>
             </div>
           </div>
@@ -1606,353 +1845,260 @@ export default function App() {
       </section>
 
       {/* --------------------------------------------------------------------------
-          7. MINIMAL CORPORATE FOOTER (Matching user's centered format)
+          7. MINIMAL CORPORATE FOOTER
           -------------------------------------------------------------------------- */}
       <footer className="site-corporate-footer">
         <div className="container">
-          <div className="footer-centered-wrap">
-            {/* Brand Title with Gold Accent Dot */}
+          <div className="footer-centered-wrap reveal-on-scroll">
             <div className="footer-brand-title">
-              <span className="brand-first">SUJATA </span>
-              <span className="brand-last">BACHHAV</span>
+              <span className="brand-first">
+                <LetterRevealText text="SUJATA" startIndex={0} stepMs={26} />{' '}
+              </span>
+              <span className="brand-last">
+                <LetterRevealText text="BACHHAV" startIndex={6} stepMs={26} />
+              </span>
               <span className="footer-brand-dot">.</span>
             </div>
+            <span className="footer-heading-underline" aria-hidden="true"></span>
 
-            {/* Subtitle / Domains of Expertise */}
-            <div className="footer-domains-tagline">
-              <span>Director – Aarya Innovtech</span>
-              <span className="footer-bullet">•</span>
-              <span>Proprietor – Aarya Technologies</span>
-              <span className="footer-bullet">•</span>
-              <span>Smart Buddy®</span>
-              <span className="footer-bullet">•</span>
-              <span>Indigenous Automation</span>
-              <span className="footer-bullet">•</span>
-              <span>GeM Specialist</span>
-            </div>
-
-            {/* Navigation Links */}
             <nav className="footer-nav-links" aria-label="Footer Navigation">
-              <a href="#home">Home</a>
-              <a href="#about">About</a>
-              <a href="#journey">Journey</a>
-              <a href="#innovations">Products</a>
-              <a href="#awards">Awards</a>
-              <a href="#contact">Contact</a>
+              <a href="#home" onClick={(e) => handleNavClick('home', e)}>Home</a>
+              <a href="#about" onClick={(e) => handleNavClick('about', e)}>About</a>
+              <a href="#journey" onClick={(e) => handleNavClick('journey', e)}>Journey</a>
+              <a href="#awards" onClick={(e) => handleNavClick('awards', e)}>Awards</a>
+              <a href="#gallery" onClick={(e) => handleNavClick('gallery', e)}>Gallery</a>
+              <a href="#contact" onClick={(e) => handleNavClick('contact', e)}>Contact</a>
             </nav>
 
-            {/* Social Media Links in Footer */}
-            <div className="footer-social-links">
-              <a
-                href="https://www.linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-social-pill footer-linkedin"
-                title="LinkedIn Profile"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 1 0-.01-3.28 1.64 1.64 0 0 0 .01 3.28m1.39 9.74v-8.37H5.07v8.37h2.78z" />
-                </svg>
-                <span>LinkedIn</span>
-              </a>
-              <a
-                href="https://www.instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-social-pill footer-instagram"
-                title="Instagram Profile"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                </svg>
-                <span>Instagram</span>
-              </a>
+            <div className="footer-copyright-row">
+              <span className="footer-copy-owner">© 2026 Mrs. Sujata Prashant Bachhav</span>
+              <span className="footer-copy-loc">Nashik, Maharashtra, India</span>
             </div>
 
-            {/* Copyright Line */}
-            <div className="footer-copyright-row">
-              © 2026 Mrs. Sujata Prashant Bachhav. All rights reserved. • Aarya Innovtech Pvt. Ltd.
-            </div>
+            <button
+              type="button"
+              className="footer-back-to-top"
+              onClick={() => handleNavClick('home')}
+              aria-label="Back to top"
+            >
+              <span>Back to Top</span>
+              <span aria-hidden="true">↑</span>
+            </button>
           </div>
         </div>
       </footer>
 
-      {/* --------------------------------------------------------------------------
-          14. MODAL: OFFICIAL PDF PROFILE VIEWER (Exclusively Mrs. Sujata Bachhav)
-          -------------------------------------------------------------------------- */}
-      {showBioModal && (
-        <div className="pdf-modal-backdrop" onClick={() => setShowBioModal(false)}>
-          <div className="pdf-modal-card" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="btn-close-modal"
-              onClick={() => setShowBioModal(false)}
-            >
-              ✕
-            </button>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '18px', borderBottom: '2px solid #C68A3A', paddingBottom: '20px', marginBottom: '24px' }}>
-              <div style={{ width: '64px', height: '64px', borderRadius: '14px', background: 'rgba(198, 138, 58, 0.12)', border: '1.5px solid #C68A3A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', color: '#701C24' }}>
-                🏛️
-              </div>
-              <div>
-                <h2 style={{ fontSize: '25px', color: '#701C24', margin: 0, fontFamily: 'var(--font-display)' }}>Mrs. Sujata Prashant Bachhav</h2>
-                <p style={{ color: '#C68A3A', fontSize: '15px', fontWeight: 750, margin: '2px 0' }}>Director – Aarya Innovtech Pvt. Ltd. | Proprietor – Aarya Technologies</p>
-                <p style={{ color: '#606677', fontSize: '13px', margin: 0 }}>Nashik, Maharashtra, India | Ph: +91 9923810197 | email: director@aaryainnovtech.com</p>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div>
-                <h4 style={{ color: '#701C24', fontSize: '13.5px', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 800 }}>
-                  Qualification
-                </h4>
-                <p style={{ color: '#292D3A', fontSize: '15px' }}>
-                  BE Electronics from K.K. Wagh College of Engineering, Nashik in 2004
-                </p>
-              </div>
-
-              <div>
-                <h4 style={{ color: '#701C24', fontSize: '13.5px', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 800 }}>
-                  Professional Experience
-                </h4>
-                <p style={{ color: '#292D3A', fontSize: '15px', lineHeight: '1.7' }}>
-                  <strong>9 Years’ Experience in Automation at Fox Controls Pvt. Ltd. Nashik (2004–2012)</strong>: Control panel design, electrical drawings, PLC programming, SCADA development, HMI logic, machine automation logic, and site commissioning.<br />
-                  <strong>2010 Landmark Innovation</strong>: Created “Geine”, an advanced IT automation tool for Airport Baggage Handling Systems.<br />
-                  <strong>2012–Present</strong>: Founder of Aarya Technologies and Director of Aarya Innovtech Pvt. Ltd., deploying Smart Buddy &amp; patented E2T toilets across Maharashtra and 17+ Indian states with a 40+ professional team.
-                </p>
-              </div>
-
-              <div>
-                <h4 style={{ color: '#701C24', fontSize: '13.5px', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 800 }}>
-                  Core Functional Roles
-                </h4>
-                <ul style={{ paddingLeft: '22px', color: '#292D3A', fontSize: '14px', lineHeight: '1.8' }}>
-                  <li>Government Tender (Specialization on GeM Portal)</li>
-                  <li>Automation Programming</li>
-                  <li>Admin &amp; Finance</li>
-                  <li>Research &amp; Development</li>
-                  <li>Overall Company Operations</li>
-                </ul>
-              </div>
-
-              <div>
-                <h4 style={{ color: '#701C24', fontSize: '13.5px', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 800 }}>
-                  Professional Associations &amp; Government Memberships
-                </h4>
-                <ul style={{ paddingLeft: '22px', color: '#292D3A', fontSize: '14px', lineHeight: '1.8' }}>
-                  <li>Executive Member from Industry Skill Development and Entrepreneurship Department (Government of Maharashtra)</li>
-                  <li>Executive Member of Laghu Udyog Bharati, Nashik</li>
-                  <li>Co-ordinator for LUB Nashik – GeM</li>
-                </ul>
-              </div>
-
-              <div style={{ background: '#FAF5EE', padding: '16px', borderRadius: '12px', border: '1px solid #E6D8C5' }}>
-                <h4 style={{ color: '#701C24', fontSize: '13.5px', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 800 }}>
-                  Entities Led
-                </h4>
-                <p style={{ color: '#292D3A', fontSize: '13.5px', lineHeight: '1.6', marginBottom: '6px' }}>
-                  <strong>1) Aarya Technologies (Proprietorship)</strong>: Proprietor Mrs. Sujata Bachhav | PAN: AIYPJ2538A | GST: 27AIYPJ2538A1Z6 | Factory: D 104/1, Ambad MIDC, Nashik.
-                </p>
-                <p style={{ color: '#292D3A', fontSize: '13.5px', lineHeight: '1.6' }}>
-                  <strong>2) Aarya Innovtech Private Limited</strong>: Director Mrs. Sujata Bachhav | CIN: U29305MH2019PTC327551 | Inc: 3rd July 2019 | PAN: AASCA4672R | GST: 27AASCA4672R1ZN.
-                </p>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', paddingTop: '10px' }}>
-                <div style={{ fontSize: '13px', color: '#606677' }}>
-                  email: director@aaryainnovtech.com • Ph: +91 9923810197
-                </div>
-                <button
-                  type="button"
-                  className="btn-print-profile"
-                  onClick={() => window.print()}
-                  style={{ padding: '8px 22px', fontSize: '13px', background: 'linear-gradient(135deg, #701C24 0%, #88242D 100%)', color: '#FFFFFF', border: '1px solid #C68A3A', borderRadius: '8px', cursor: 'pointer', fontWeight: 700 }}
-                >
-                  🖨️ Print Profile
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* --------------------------------------------------------------------------
-          15. FULLSCREEN PHOTO LIGHTBOX MODAL (Mrs. Sujata Bachhav)
-          -------------------------------------------------------------------------- */}
-      {showPhotoModal && (
+      {/* Lightbox Modal for Award Felicitation Photos with Prev / Next Navigation */}
+      {selectedAwardPhoto && (
         <div
-          className="photo-lightbox-backdrop"
-          onClick={() => {
-            setShowPhotoModal(false);
-            setPhotoZoom(1);
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Full screen photo viewer"
+          className="award-photo-modal-backdrop"
+          onClick={() => setSelectedAwardIndex(null)}
         >
-          <div className="photo-lightbox-container" onClick={(e) => e.stopPropagation()}>
-            {/* Lightbox Top Control Bar */}
-            <div className="photo-lightbox-header">
-              <div className="photo-lightbox-meta">
-                <span className="photo-lightbox-badge">🏆 राज्यस्तरीय नारी शक्ती सन्मान पुरस्कार २०२६</span>
-                <h3 className="photo-lightbox-name">Mrs. Sujata Prashant Bachhav</h3>
-                <p className="photo-lightbox-sub">
-                  Director – Aarya Innovtech Pvt. Ltd. | Proprietor – Aarya Technologies
-                </p>
-              </div>
-
-              <div className="photo-lightbox-actions">
-                {/* Zoom Toggle */}
+          <div
+            className="award-photo-modal-content"
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={handleAwardTouchStart}
+            onTouchEnd={handleAwardTouchEnd}
+          >
+            <div className="award-photo-modal-header">
+              <h3 className="award-photo-modal-title">
+                <span className="award-modal-badge-dot" aria-hidden="true"></span>
+                <span>{selectedAwardPhoto.title}</span>
+              </h3>
+              <div className="award-modal-header-actions">
+                <span className="award-modal-counter">
+                  {selectedAwardIndex + 1} / {AWARD_CEREMONY_PHOTOS.length}
+                </span>
                 <button
                   type="button"
-                  className="lightbox-action-btn"
-                  onClick={() => setPhotoZoom((prev) => (prev === 1 ? 1.5 : prev === 1.5 ? 2 : 1))}
-                  title={photoZoom > 1 ? "Reset zoom (1x)" : "Zoom in"}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    <line x1="11" y1="8" x2="11" y2="14"></line>
-                    <line x1="8" y1="11" x2="14" y2="11"></line>
-                  </svg>
-                  <span>{photoZoom === 1 ? 'Zoom 1.5x' : photoZoom === 1.5 ? 'Zoom 2x' : 'Reset 1x'}</span>
-                </button>
-
-                {/* Browser Fullscreen Toggle */}
-                <button
-                  type="button"
-                  className="lightbox-action-btn"
-                  onClick={toggleBrowserFullscreen}
-                  title="Toggle browser fullscreen mode"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    {isFullscreenMode ? (
-                      <>
-                        <polyline points="4 14 10 14 10 20"></polyline>
-                        <polyline points="20 10 14 10 14 4"></polyline>
-                        <line x1="14" y1="10" x2="21" y2="3"></line>
-                        <line x1="3" y1="21" x2="10" y2="14"></line>
-                      </>
-                    ) : (
-                      <>
-                        <polyline points="15 3 21 3 21 9"></polyline>
-                        <polyline points="9 21 3 21 3 15"></polyline>
-                        <line x1="21" y1="3" x2="14" y2="10"></line>
-                        <line x1="3" y1="21" x2="10" y2="14"></line>
-                      </>
-                    )}
-                  </svg>
-                  <span>{isFullscreenMode ? 'Exit Full' : 'Full Screen'}</span>
-                </button>
-
-                {/* Direct High-Res Image Open */}
-                <a
-                  href="/sujata-bachhav-real.jpg"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="lightbox-action-btn"
-                  title="Open high-resolution original image in new tab"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                    <polyline points="15 3 21 3 21 9"></polyline>
-                    <line x1="10" y1="14" x2="21" y2="3"></line>
-                  </svg>
-                  <span>HD Photo</span>
-                </a>
-
-                {/* Close Button */}
-                <button
-                  type="button"
-                  className="lightbox-close-btn"
-                  onClick={() => {
-                    setShowPhotoModal(false);
-                    setPhotoZoom(1);
-                  }}
-                  aria-label="Close fullscreen photo viewer"
-                  title="Close (Esc)"
+                  className="award-photo-close-btn"
+                  onClick={() => setSelectedAwardIndex(null)}
+                  aria-label="Close"
                 >
                   ✕
                 </button>
               </div>
             </div>
-
-            {/* Lightbox Image Viewport */}
-            <div className="photo-lightbox-body">
-              <div
-                className="photo-lightbox-image-scroll"
-                style={{ overflow: photoZoom > 1 ? 'auto' : 'hidden' }}
-              >
-                <img
-                  src="/sujata-bachhav-real.jpg"
-                  alt="Mrs. Sujata Prashant Bachhav, Director - Aarya Innovtech Pvt. Ltd."
-                  className="photo-lightbox-img"
-                  style={{
-                    transform: `scale(${photoZoom})`,
-                    cursor: photoZoom > 1 ? 'grab' : 'zoom-in',
-                  }}
-                  onClick={() => setPhotoZoom((prev) => (prev === 1 ? 1.5 : prev === 1.5 ? 2 : 1))}
-                  title="Click image to zoom in/out (झूम करण्यासाठी क्लिक करा)"
-                />
-              </div>
-            </div>
-
-            {/* Bottom Caption Pill */}
-            <div className="photo-lightbox-footer">
-              <span className="lightbox-footer-tag">✨ राज्यस्तरीय नारी शक्ती सन्मान पुरस्कार सोहळा | Nashik</span>
-              <span className="lightbox-footer-hint">⌨️ टीप: बाहेर पडण्यासाठी <strong>Esc</strong> दाबा किंवा बाहेर क्लिक करा</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Lightbox Modal for Award Felicitation Photos */}
-      {selectedAwardPhoto && (
-        <div 
-          className="award-photo-modal-backdrop"
-          onClick={() => setSelectedAwardPhoto(null)}
-        >
-          <div 
-            className="award-photo-modal-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="award-photo-modal-header">
-              <h3 className="award-photo-modal-title">
-                <span>🏆</span>
-                <span>{selectedAwardPhoto.title}</span>
-              </h3>
+            <div className="award-photo-modal-body">
               <button
                 type="button"
-                className="award-photo-close-btn"
-                onClick={() => setSelectedAwardPhoto(null)}
-                aria-label="Close"
+                className="award-modal-nav-btn award-modal-nav-prev"
+                onClick={() => stepAwardPhoto(-1)}
+                aria-label="Previous award photo"
               >
-                ✕
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
               </button>
-            </div>
-            <div className="award-photo-modal-body">
-              <img 
-                src={selectedAwardPhoto.src} 
-                alt={selectedAwardPhoto.title} 
+
+              <img
+                key={selectedAwardPhoto.id}
+                src={selectedAwardPhoto.src}
+                alt={selectedAwardPhoto.title}
               />
+
+              <button
+                type="button"
+                className="award-modal-nav-btn award-modal-nav-next"
+                onClick={() => stepAwardPhoto(1)}
+                aria-label="Next award photo"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
             </div>
             <div className="award-photo-modal-footer">
               <p className="award-photo-modal-desc">
                 {selectedAwardPhoto.desc}
               </p>
-              <a
-                href={selectedAwardPhoto.src}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="award-photo-action-btn"
-              >
-                <span>Open Original Image ↗</span>
-              </a>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Lightbox Modal with Photo Info & Navigation for Gallery */}
+      {selectedGalleryPhoto && (
+        <div
+          className="gallery-lightbox-backdrop"
+          onClick={() => setSelectedGalleryIndex(null)}
+        >
+          <div
+            className="gallery-lightbox-frame"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="gallery-lightbox-close"
+              onClick={() => setSelectedGalleryIndex(null)}
+              aria-label="Close"
+            >
+              ✕
+            </button>
+
+            <div
+              className="gallery-lightbox-media"
+              onTouchStart={(e) => {
+                touchStartXRef.current = e.touches[0].clientX;
+              }}
+              onTouchEnd={(e) => {
+                if (touchStartXRef.current === null) return;
+                const dx = e.changedTouches[0].clientX - touchStartXRef.current;
+                touchStartXRef.current = null;
+                if (Math.abs(dx) > 36) stepGalleryPhoto(dx < 0 ? 1 : -1);
+              }}
+            >
+              <button
+                type="button"
+                className="gallery-nav-btn gallery-nav-prev"
+                onClick={() => stepGalleryPhoto(-1)}
+                aria-label="Previous photo"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+
+              <img
+                key={selectedGalleryPhoto.id}
+                src={selectedGalleryPhoto.src}
+                alt={selectedGalleryPhoto.title}
+                className="gallery-lightbox-img"
+              />
+
+              <button
+                type="button"
+                className="gallery-nav-btn gallery-nav-next"
+                onClick={() => stepGalleryPhoto(1)}
+                aria-label="Next photo"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="gallery-lightbox-info">
+              <div className="gallery-lightbox-info-top">
+                <span className="gallery-info-category">{selectedGalleryPhoto.category}</span>
+                <span className="gallery-info-counter">
+                  {selectedGalleryIndex + 1} / {GALLERY_PHOTOS.length}
+                </span>
+              </div>
+              <h3 className="gallery-info-title">{selectedGalleryPhoto.title}</h3>
+              <p className="gallery-info-desc">{selectedGalleryPhoto.desc}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Lightbox Modal for About Executive Portrait */}
+      {isAboutPhotoOpen && (
+        <div
+          className="gallery-lightbox-backdrop"
+          onClick={() => setIsAboutPhotoOpen(false)}
+        >
+          <div
+            className="gallery-lightbox-frame about-portrait-lightbox"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="gallery-lightbox-close"
+              onClick={() => setIsAboutPhotoOpen(false)}
+              aria-label="Close"
+            >
+              ✕
+            </button>
+
+            <div className="gallery-lightbox-media">
+              <img
+                src="/images/about-sujata-portrait.jpg"
+                alt="Mrs. Sujata Prashant Bachhav — Director, Aarya Innovtech Pvt. Ltd."
+                className="gallery-lightbox-img about-lightbox-img"
+              />
+            </div>
+
+            <div className="gallery-lightbox-info">
+              <div className="gallery-lightbox-info-top">
+                <span className="gallery-info-category">Executive Profile</span>
+              </div>
+              <h3 className="gallery-info-title">Mrs. Sujata Prashant Bachhav</h3>
+              <p className="gallery-info-desc">
+                Director — Aarya Innovtech Pvt. Ltd. • Proprietor — Aarya Technologies, Nashik
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Persistent Section Navigation Arrows (< >) — Desktop & Mobile */}
+      {!selectedAwardPhoto && !selectedGalleryPhoto && !isAboutPhotoOpen && (
+        <div className="section-nav-arrows" aria-label="Section navigation">
+          <button
+            type="button"
+            className="section-nav-arrow-btn"
+            onClick={() => handleStepSection(-1)}
+            disabled={!canGoPrevSection}
+            aria-label="Previous section"
+            title="Previous section"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="section-nav-arrow-btn"
+            onClick={() => handleStepSection(1)}
+            disabled={!canGoNextSection}
+            aria-label="Next section"
+            title="Next section"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
         </div>
       )}
     </div>

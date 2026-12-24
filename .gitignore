@@ -23,3 +23,6 @@ scratch/
 *.njsproj
 *.sln
 *.sw?
+
+# Local backup subfolder
+/SPB-main/

@@ -1,63 +1,67 @@
 /* ==========================================================================
    Director Profile Website - Global Design Tokens & Base Styles
    Mrs. Sujata Prashant Bachhav, Director – Aarya Innovtech Pvt. Ltd.
-   Theme: Maroon (#7F1D2D) • Gold (#D4A044) • Light Cream (#FFF9F0) • Dark Charcoal (#292524)
+   Theme: Midnight Charcoal (#181A1F) • Blush Rose-Gold (#B76E79) • Champagne (#E6CFA8) • Soft Alabaster (#FAF8F7)
    ========================================================================== */
 
 :root {
   /* Global Color Tokens */
-  --primary-maroon: #7F1D2D;
-  --primary-maroon-dark: #661724;
-  --primary-maroon-light: #992337;
-  --primary-maroon-subtle: rgba(127, 29, 45, 0.08);
+  --primary-maroon: #181A1F;
+  --primary-maroon-dark: #111317;
+  --primary-maroon-light: #24272F;
+  --primary-maroon-subtle: rgba(24, 26, 31, 0.08);
 
-  --secondary-gold: #D4A044;
-  --secondary-gold-dark: #B8852B;
-  --secondary-gold-light: #E8C178;
-  --secondary-gold-subtle: rgba(212, 160, 68, 0.14);
+  --secondary-gold: #B76E79;
+  --secondary-gold-dark: #9E5460;
+  --secondary-gold-light: #D4959E;
+  --secondary-gold-subtle: rgba(183, 110, 121, 0.14);
 
-  --bg-cream: #FFF9F0;
+  --rose-accent: #B76E79;
+  --rose-subtle: #FAF0F2;
+  --champagne: #E6CFA8;
+
+  --bg-cream: #FAF8F7;
   --bg-cream-card: #FFFFFF;
-  --bg-cream-subtle: #FAF3E7;
+  --bg-cream-subtle: #F3EFF0;
 
-  --text-charcoal: #292524;
-  --text-muted: #57534E;
-  --text-light: #78716C;
+  --text-charcoal: #1E2026;
+  --text-muted: #59555B;
+  --text-light: #716C73;
 
   /* Aliases & Design System Standards */
-  --ink: #292524;
-  --muted: #57534E;
-  --line: rgba(212, 160, 68, 0.25);
-  --line-strong: rgba(127, 29, 45, 0.25);
-  --paper: #FFF9F0;
+  --ink: #1E2026;
+  --muted: #59555B;
+  --line: rgba(183, 110, 121, 0.28);
+  --line-strong: rgba(24, 26, 31, 0.22);
+  --paper: #FAF8F7;
   --paper-card: #FFFFFF;
-  --cream: #FFF9F0;
+  --cream: #FAF8F7;
   --white: #FFFFFF;
 
-  --maroon: #7F1D2D;
-  --gold: #D4A044;
-  --gold-light: rgba(212, 160, 68, 0.16);
+  --maroon: #181A1F;
+  --gold: #B76E79;
+  --gold-light: rgba(183, 110, 121, 0.16);
 
-  /* Legacy aliases remapped cleanly to global theme */
-  --green: #7F1D2D;
-  --green-dark: #661724;
-  --green-deep: #4A101A;
-  --green-forest: #661724;
-  --green-light: #FAF3E7;
-  --green-subtle: rgba(127, 29, 45, 0.08);
-  --lime: #D4A044;
-  --blue: #7F1D2D;
+  /* Legacy aliases remapped cleanly to Combination 2 theme */
+  --green: #181A1F;
+  --green-dark: #111317;
+  --green-deep: #0D0E12;
+  --green-forest: #24272F;
+  --green-light: #F3EFF0;
+  --green-subtle: rgba(24, 26, 31, 0.08);
+  --lime: #B76E79;
+  --blue: #181A1F;
 
   /* Premium Elevated Shadows */
-  --shadow: 0 20px 60px rgba(127, 29, 45, 0.09);
-  --shadow-sm: 0 4px 16px rgba(127, 29, 45, 0.05);
-  --shadow-card: 0 12px 36px rgba(127, 29, 45, 0.06);
-  --shadow-card-hover: 0 20px 48px rgba(127, 29, 45, 0.13);
+  --shadow: 0 20px 60px rgba(24, 26, 31, 0.09);
+  --shadow-sm: 0 4px 16px rgba(24, 26, 31, 0.05);
+  --shadow-card: 0 12px 36px rgba(24, 26, 31, 0.06);
+  --shadow-card-hover: 0 20px 48px rgba(183, 110, 121, 0.16);
 
-  /* Typography - Roboto globally applied */
-  --font-display: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-body: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Typography - Caladea globally applied */
+  --font-display: "Caladea", Georgia, serif;
+  --font-body: "Caladea", Georgia, serif;
+  --font-sans: "Caladea", Georgia, serif;
 
   /* Transitions */
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
@@ -75,9 +79,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
   font-family: var(--font-body);
-  overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
   max-width: 100vw;
 }
@@ -90,7 +93,6 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
   width: 100%;
   max-width: 100vw;
   position: relative;
@@ -133,12 +135,12 @@ img {
   width: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: #FFF9F0;
+  background: #FAF8F7;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D4A044;
+  background: #B76E79;
   border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7F1D2D;
+  background: #181A1F;
 }
